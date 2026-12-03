@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { getSite } from '../lib/content';
+import { cleanPath, getSite } from '../lib/content';
 
 interface Props {
   /** On the home page the links jump to its sections; elsewhere they go to pages. */
@@ -8,7 +8,7 @@ interface Props {
 }
 const { home = false } = Astro.props;
 const site = await getSite();
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = cleanPath(Astro.url.pathname);
 const target = (item: { href: string; anchor: string }) => (home ? item.anchor : item.href);
 const isCurrent = (href: string) => !home && href !== '/' && !href.includes('#') && (path === href || path.startsWith(href + '/'));
 ---
@@ -28,28 +28,6 @@ const isCurrent = (href: string) => !home && href !== '/' && !href.includes('#')
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
-
-<script>
-  const head = document.getElementById('head');
-  const nav = document.getElementById('nav');
-  const btn = document.getElementById('menu-btn');
-  if (head && nav && btn) {
-    const onScroll = () => head.classList.toggle('scrolled', window.scrollY > 8);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    const setOpen = (open: boolean) => {
-      nav.classList.toggle('open', open);
-      btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = open ? 'Close' : 'Menu';
-    };
-    btn.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
-    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); btn.focus(); }
-    });
-  }
-</script>
 
 <style>
   .head {

@@ -7,16 +7,11 @@ import MemberGrid from '../components/people/MemberGrid.astro';
 import Alumni from '../components/people/Alumni.astro';
 import GroupPhoto from '../components/people/GroupPhoto.astro';
 import { getPeople, getSite } from '../lib/content';
+import { personLd } from '../lib/person-ld';
 
 const site = await getSite();
 const { pi } = await getPeople();
-const sameAs = pi.links.flatMap((k) => (site.links[k] ? [site.links[k]] : []));
-const piJsonLd = {
-  '@context': 'https://schema.org', '@type': 'Person', name: pi.name, honorificPrefix: pi.honorific || undefined,
-  jobTitle: pi.title, worksFor: { '@type': 'ResearchOrganization', name: site.name },
-  affiliation: { '@type': 'CollegeOrUniversity', name: site.institute }, email: site.contact.email, sameAs,
-  alumniOf: pi.career.filter((c) => !/Professor/.test(c.role)).map((c) => ({ '@type': 'CollegeOrUniversity', name: c.place })),
-};
+const piJsonLd = await personLd(Astro.site);
 ---
 <BaseLayout title="People" description={`${pi.honorific} ${pi.name} and the members of the ${site.name}.`} jsonLd={[piJsonLd]}>
   <div class="wrap">

@@ -1,10 +1,15 @@
 ---
 import '../styles/global.css';
+// The two faces every page shows above the fold; preloaded so text does not wait on the CSS to find them.
+import serifUrl from '@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2?url';
+import sansUrl from '@fontsource-variable/inter/files/inter-latin-standard-normal.woff2?url';
 import TopBar from '../components/TopBar.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Mosaic from '../components/Mosaic.astro';
-import { getPeople, getSite } from '../lib/content';
+import { existsSync } from 'node:fs';
+import { cleanPath, getPeople, getSite } from '../lib/content';
+import { ogSlug } from '../lib/og';
 
 interface Props {
   /** Page title; the lab name is appended. Leave empty on the home page. */
@@ -12,7 +17,7 @@ interface Props {
   description?: string;
   /** Home page: the header and footer links jump to sections. */
   home?: boolean;
-  /** Absolute or root-relative URL of the Open Graph image (per page from phase 6). */
+  /** Root-relative URL of the Open Graph image. By default the page's card from public/og (npm run og), else the home card. */
   ogImage?: string;
   noindex?: boolean;
   /** Extra JSON-LD objects for this page (Person, ScholarlyArticle...). */
@@ -25,8 +30,11 @@ const people = await getPeople();
 
 const fullTitle = title ? `${title} | ${site.short_name}, ${site.institute_short}` : `${site.short_name}, ${site.institute_short}`;
 const desc = description ?? `The ${site.name} at ${site.institute_short} studies how soft polymers stick, slide and come apart, and designs adhesives and plastics that can be reused and recycled.`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const og = ogImage ? new URL(ogImage, Astro.site).href : undefined;
+const path = cleanPath(Astro.url.pathname);
+const canonical = new URL(path, Astro.site);
+const card = [ogSlug(path), 'home'].find((slug) => existsSync(`public/og/${slug}.jpg`));
+const ogPath = ogImage ?? (card ? `/og/${card}.jpg` : undefined);
+const og = ogPath ? new URL(ogPath, Astro.site).href : undefined;
 
 const org = {
   '@context': 'https://schema.org',
@@ -47,9 +55,11 @@ const ld = [org, ...jsonLd];
     <meta charset="utf-8" />
     <script is:inline>document.documentElement.classList.add('js')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -60,8 +70,18 @@ const ld = [org, ...jsonLd];
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonical} />
-    {og && <meta property="og:image" content={og} />}
+    {og && (
+      <>
+        <meta property="og:image" content={og} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={`${title ?? site.hero_line} | ${site.name}`} />
+        <meta name="twitter:image" content={og} />
+      </>
+    )}
     <meta name="twitter:card" content={og ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={desc} />
 
     {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
   </head>
@@ -74,6 +94,7 @@ const ld = [org, ...jsonLd];
     </main>
     <Footer home={home} />
     <Mosaic />
+    <script>import '../scripts/site';</script>
   </body>
 </html>
 

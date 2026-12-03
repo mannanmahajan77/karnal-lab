@@ -8,7 +8,7 @@ import ThreadVisual from '../../components/ThreadVisual.astro';
 import Highlight from '../../components/home/Highlight.astro';
 import PublicationList from '../../components/PublicationList.astro';
 import ThreadList from '../../components/ThreadList.astro';
-import { getHighlight, getPublications, getResearch, threadMosaics } from '../../lib/content';
+import { getHighlight, getPublications, getResearch, scholarlyLd, threadMosaics } from '../../lib/content';
 import { img } from '../../lib/images';
 
 export const getStaticPaths = (async () => {
@@ -24,7 +24,7 @@ const showHighlight = relatedIds.includes(hl.publication.id);
 // Her figures are scientific figures: shown at their own size, 605 px at most, never cropped or upscaled.
 const fig = thread.figure && img(thread.figure.src);
 ---
-<BaseLayout title={thread.title} description={thread.summary}>
+<BaseLayout title={thread.title} description={thread.summary} jsonLd={related.map(scholarlyLd)}>
   <div class="wrap">
     <nav class="crumb" aria-label="Breadcrumb"><a href="/research">Research</a><span aria-hidden="true">/</span><span aria-current="page">{thread.label}</span></nav>
     <header class="t-head">
@@ -77,11 +77,6 @@ const fig = thread.figure && img(thread.figure.src);
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  import { watchPlay } from '../../scripts/motion';
-  document.querySelectorAll('.vis[data-play]').forEach(watchPlay);
-</script>
 
 <style>
   .crumb { display: flex; gap: 10px; padding-top: 40px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }

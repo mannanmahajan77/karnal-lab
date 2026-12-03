@@ -52,41 +52,14 @@ const times = Object.fromEntries(hl.probes.map((p) => [p.key, p.frames.map((f) =
   </div>
 </section>
 
-<script>
-  import { reduceMotion, watchPlay } from '../../scripts/motion';
-  const player = document.getElementById('player');
-  if (player) {
-    watchPlay(player);
-    const times = JSON.parse(player.dataset.times ?? '{}') as Record<string, string[]>;
-    const steps = [...player.querySelectorAll<HTMLButtonElement>('.pl-step')];
-    const btn = player.querySelector<HTMLButtonElement>('.pl-play')!;
-    let frame = 0;
-    let playing = !reduceMotion();
-    const show = (i: number) => {
-      frame = i;
-      player.querySelectorAll('[data-stage]').forEach((stage) => [...stage.querySelectorAll('img')].forEach((im, k) => im.classList.toggle('on', k === i)));
-      player.querySelectorAll<HTMLOutputElement>('output[data-probe]').forEach((o) => { o.textContent = `t = ${times[o.dataset.probe!]?.[i] ?? ''}`; });
-      steps.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
-    };
-    const setPlaying = (on: boolean) => {
-      playing = on;
-      btn.setAttribute('aria-label', on ? 'Pause' : 'Play');
-      btn.classList.toggle('paused', !on);
-    };
-    btn.addEventListener('click', () => setPlaying(!playing));
-    steps.forEach((b, i) => b.addEventListener('click', () => { setPlaying(false); show(i); }));
-    setPlaying(playing);
-    setInterval(() => { if (playing && player.classList.contains('play')) show((frame + 1) % steps.length); }, 1400);
-  }
-</script>
-
 <style>
   .highlight { background: var(--card); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule) }
   .hl { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start }
   .hl-copy p { color: var(--ink-2); font-size: 17.5px; margin: 0 0 18px; max-width: 30em }
   .hl-copy .h2 { margin-bottom: 26px }
   .hl-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px }
-  .player { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 18px }
+  /* Capped so the frames (363 to 368 px wide) are never shown larger than they are. */
+  .player { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 18px; max-width: 740px }
   .pl-frames { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
   .pl-panel { margin: 0 }
   .pl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; font: 500 11.5px/1.3 var(--mono); letter-spacing: .07em; text-transform: uppercase }
@@ -97,6 +70,8 @@ const times = Object.fromEntries(hl.probes.map((p) => [p.key, p.frames.map((f) =
   .pl-stage { position: relative; aspect-ratio: 366/356; background: #222; border-radius: 4px; overflow: hidden }
   .pl-stage :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease }
   .pl-stage :global(img.on) { opacity: 1 }
+  /* Until the player is first on screen only frame 1 is rendered, so the other lazy frames are not fetched early. */
+  .player:not(:global(.in)) .pl-stage :global(img:not(.on)) { display: none }
   .pl-panel figcaption { margin-top: 10px; font-size: 14px; line-height: 1.45; color: var(--muted) }
   .pl-bar { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule) }
   .pl-play { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); display: grid; place-items: center; cursor: pointer }

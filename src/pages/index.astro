@@ -11,10 +11,12 @@ import People from '../components/home/People.astro';
 import NewsList from '../components/NewsList.astro';
 import JoinPanel from '../components/JoinPanel.astro';
 import { getNews, getSite } from '../lib/content';
+import { personLd } from '../lib/person-ld';
 const site = await getSite();
 const news = await getNews();
+const person = await personLd(Astro.site);
 ---
-<BaseLayout home description={`The ${site.name} at ${site.institute_short} studies how soft polymers stick, slide and come apart, and designs adhesives and plastics that can be reused and recycled.`}>
+<BaseLayout home jsonLd={[person]} description={`The ${site.name} at ${site.institute_short} studies how soft polymers stick, slide and come apart, and designs adhesives and plastics that can be reused and recycled.`}>
   <Hero />
   <Approach />
   <Research />

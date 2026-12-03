@@ -110,6 +110,12 @@ export function scholarlyLd(p: Publication) {
   };
 }
 
+/**
+ * The page's clean path, as in the sitemap: "/contact", "/research/x", "/".
+ * With build.format 'file' the build sees "/contact.html" and "/index.html"; the dev server sees "/contact".
+ */
+export const cleanPath = (pathname: string) => pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+
 export const newsTypeName: Record<NewsItem['type'], string> = { paper: 'Paper', project: 'Project', talk: 'Talk', award: 'Award', people: 'People', event: 'Event' };
 export const newsTypePlural: Record<NewsItem['type'], string> = { paper: 'Papers', project: 'Projects', talk: 'Talks', award: 'Awards', people: 'People', event: 'Events' };
 

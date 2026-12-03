@@ -1,0 +1,65 @@
+---
+// A 1200 x 630 Open Graph card in the site's design. Dev only: `npm run og` screenshots these into public/og.
+import '../../styles/global.css';
+import { Image } from 'astro:assets';
+import Logo from '../../components/Logo.astro';
+import Mosaic from '../../components/Mosaic.astro';
+import { getSite } from '../../lib/content';
+import { img } from '../../lib/images';
+import { ogCards, type OgCard } from '../../lib/og';
+
+export async function getStaticPaths() {
+  if (import.meta.env.PROD) return [];
+  return (await ogCards()).map((card) => ({ params: { slug: card.slug }, props: { card } }));
+}
+const { card } = Astro.props as { card: OgCard };
+const site = await getSite();
+const pic = img(card.image);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>OG: {card.slug}</title>
+  </head>
+  <body>
+    <div class="og" data-og>
+      <div class="text">
+        <div class="brand"><Logo /><span class="name">{site.short_name}</span><span class="sub">{site.institute_short}</span></div>
+        <div class="main">
+          <span class="label">{card.kicker}</span>
+          <h1>{card.title}</h1>
+          {card.sub && <p>{card.sub}</p>}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="mosaic-host" data-mosaic="bl" data-seed={card.slug.length * 7 + 3}></div>
+        {pic && (
+          <figure class="card"><Image src={pic} alt={card.imageAlt ?? ''} width={Math.min(pic.width, 800)} loading="eager" /></figure>
+        )}
+      </div>
+    </div>
+    <Mosaic />
+    <!-- Dev only (the route is not built), so Vite serves the module straight from src. -->
+    <script is:inline type="module" src="/src/scripts/mosaic.ts"></script>
+  </body>
+</html>
+
+<style>
+  html, body { margin: 0; background: var(--paper) }
+  .og { width: 1200px; height: 630px; display: grid; grid-template-columns: 1fr 440px; overflow: hidden; background: var(--paper) }
+  .text { display: flex; flex-direction: column; justify-content: space-between; padding: 56px 56px 64px 72px }
+  .brand { display: flex; align-items: center; gap: 14px }
+  .brand :global(svg) { width: 46px; height: 46px }
+  .name { font: 500 32px/1 var(--serif); letter-spacing: -.01em; color: var(--ink) }
+  .sub { font: 500 14px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding-left: 14px; border-left: 1px solid var(--rule) }
+  .label { font-size: 15px }
+  .label::before { width: 9px; height: 9px }
+  h1 { margin: 22px 0 0; font: 400 66px/1.02 var(--serif); letter-spacing: -.03em; color: var(--ink); text-wrap: balance; max-width: 640px }
+  p { margin: 22px 0 0; font: 400 23px/1.45 var(--sans); color: var(--ink-2); max-width: 600px; text-wrap: pretty }
+  .panel { position: relative; background: var(--lagoon); display: grid; place-items: center; padding: 44px }
+  .mosaic-host { position: absolute; inset: 0 }
+  .card { position: relative; margin: 0; background: var(--sand); border-radius: 8px; padding: 14px; box-shadow: var(--shadow-float); max-width: 100% }
+  .card :global(img) { display: block; max-width: 324px; max-height: 470px; width: auto; height: auto; border-radius: 4px }
+</style>

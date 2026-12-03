@@ -28,8 +28,8 @@ const frames = await Promise.all(rigid.frames.slice(0, 3).map((f) => getImage({ 
   <path d="M178 196 V64" stroke="#15232B" stroke-width="1" />
   <path class="curve" d="M182 192 C 206 190, 218 94, 238 86 S 262 176, 310 186" fill="none" stroke="#15232B" stroke-width="1.8" />
   <circle class="dot" cx="182" cy="192" r="5.5" fill="#C4432F" />
-  <text x="186" y="74" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="#626E75">force</text>
-  <text x="310" y="212" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="#626E75" text-anchor="end">time</text>
+  <text x="186" y="74" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="#57636A">force</text>
+  <text x="310" y="212" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="#57636A" text-anchor="end">time</text>
   <g clip-path="url(#micro)">
     {frames.map((f, i) => <image class="mf" href={f.src} x="338" y="58" width="134" height="132" preserveAspectRatio="xMidYMid slice" opacity={i === 0 ? 1 : 0} />)}
   </g>
@@ -38,33 +38,6 @@ const frames = await Promise.all(rigid.frames.slice(0, 3).map((f) => getImage({ 
   <text class="cap" x="245" y="230">Force</text>
   <text class="cap" x="405" y="230">Bottom view</text>
 </svg>
-
-<script>
-  import { reduceMotion } from '../../scripts/motion';
-  document.querySelectorAll<SVGSVGElement>('svg.dia.deb').forEach((svg) => {
-    const probe = svg.querySelector<SVGGElement>('.probe')!;
-    const neck = svg.querySelector<SVGRectElement>('.neck')!;
-    const curve = svg.querySelector<SVGPathElement>('.curve')!;
-    const dot = svg.querySelector<SVGCircleElement>('.dot')!;
-    const mfs = [...svg.querySelectorAll('.mf')];
-    const host = svg.closest('[data-play]') ?? svg;
-    const len = curve.getTotalLength();
-    const at = (p: number) => {
-      const lift = p < 0.85 ? Math.min(1, p / 0.7) : 1 - (p - 0.85) / 0.15;
-      probe.style.transform = `translateY(${-24 * lift}px)`;
-      neck.style.transform = `scaleY(${p < 0.62 ? Math.min(1, p / 0.55) : 0})`;
-      const pt = curve.getPointAtLength(Math.min(1, p / 0.85) * len);
-      dot.setAttribute('cx', pt.x.toFixed(1)); dot.setAttribute('cy', pt.y.toFixed(1));
-      const f = p < 0.22 ? 0 : p < 0.45 ? 1 : 2;
-      mfs.forEach((m, i) => m.setAttribute('opacity', i === f ? '1' : '0'));
-    };
-    if (reduceMotion()) { at(0.42); return; }
-    at(0);
-    const p0 = performance.now();
-    const loop = (now: number) => { if (host.classList.contains('play')) at(((now - p0) % 4200) / 4200); requestAnimationFrame(loop); };
-    requestAnimationFrame(loop);
-  });
-</script>
 
 <style>
   .neck { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0) }

@@ -72,8 +72,6 @@ const bigMap = map ? `https://www.openstreetmap.org/?mlat=${map.lat}&mlon=${map.
   </section>
 </BaseLayout>
 
-<script>import '../scripts/copy-email';</script>
-
 <style>
   .last { padding-bottom: 40px }
   .grid {
@@ -109,7 +107,7 @@ const bigMap = map ? `https://www.openstreetmap.org/?mlat=${map.lat}&mlon=${map.
   .map-mosaic { position: absolute; inset: 0 }
   .map-card { position: relative; margin: 0; background: var(--sand); border-radius: 6px; padding: 0 16px 14px; box-shadow: var(--shadow-float) }
   .map-head { display: flex; justify-content: space-between; gap: 12px; padding: 14px 4px 12px; font: 500 11.5px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ink) }
-  .map-head span + span { color: var(--muted) }
+  .map-head span + span { color: var(--muted-sand) }
   iframe { display: block; width: 100%; height: clamp(320px, 38vw, 480px); border: 1px solid var(--sand-2); border-radius: 4px; background: var(--paper-2) }
   .map-foot { display: inline-block; margin: 12px 4px 0; font: 600 14px/1.2 var(--sans); color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ember); padding-bottom: 2px }
   .map-foot:hover { color: var(--ember-text) }

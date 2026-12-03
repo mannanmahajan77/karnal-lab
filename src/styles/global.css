@@ -2,8 +2,9 @@
   Design tokens and shared type, ported from reference/homepage/index.html.
   Component styles live in their .astro files; this file holds only what every page shares.
 */
+/* Newsreader upright with weight and optical size (132 KB); Inter needs only its weight axis.
+   The italic, used only for small journal names, loads after the page (src/scripts/late-fonts.ts). */
 @import '@fontsource-variable/newsreader/standard.css';
-@import '@fontsource-variable/newsreader/standard-italic.css';
 @import '@fontsource-variable/inter/standard.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
@@ -11,7 +12,7 @@
 :root {
   color-scheme: light;
   --paper: #F6F3EE; --paper-2: #EFE9E0; --card: #FFFFFF;
-  --ink: #15232B; --ink-2: #2E3D45; --muted: #626E75; --rule: #E2DBD0;
+  --ink: #15232B; --ink-2: #2E3D45; --muted: #626E75; --muted-sand: #57636A; --rule: #E2DBD0;
   --lagoon: #163A43; --lagoon-2: #21505B; --lagoon-text: #B9C9C9;
   --sand: #F4E8D6; --sand-2: #EADBC3; --film: #E6C7A1; --copper: #C08552;
   --ember: #C4432F; --ember-text: #B83A27;
@@ -87,6 +88,18 @@ button { font: inherit; color: inherit }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }
   *, *::before, *::after { animation: none !important; transition: none !important }
+}
+
+/* Page transitions: the browser's own cross-document view transitions. The top bar, header and logo
+   are shared elements, so they hold still while the page content cross-fades. Off under reduced motion. */
+@view-transition { navigation: auto }
+.topbar { view-transition-name: topbar }
+.head { view-transition-name: site-head }
+.brand svg { view-transition-name: logo }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; animation-timing-function: ease }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important }
 }
 
 /* On lagoon panels the ember ring is too faint (under 3:1), so it turns film-coloured. */

@@ -7,7 +7,8 @@ export default defineConfig({
   site: 'https://karnal-lab.netlify.app',
   output: 'static',
   trailingSlash: 'never',
-  build: { format: 'file' },
+  // Inline every stylesheet: the CSS is small, and separate files blocked first paint on mobile.
+  build: { format: 'file', inlineStylesheets: 'always' },
   integrations: [sitemap()],
   devToolbar: { enabled: false },
 });

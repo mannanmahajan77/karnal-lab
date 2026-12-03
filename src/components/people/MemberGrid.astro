@@ -9,7 +9,8 @@ interface Props { withPI?: boolean; joinHref: string; headingLevel?: 2 | 3 | 4 }
 const { withPI = false, joinHref, headingLevel = 3 } = Astro.props;
 const people = await getPeople();
 const { pi } = people;
-const piCard = requireImg(pi.photo_card);
+// The 220 px card crop would be stretched in wider grids, so the card uses the 406 px square portrait, cropped by the 4:5 frame.
+const piCard = requireImg(pi.photo_square);
 const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 // Mosaic corner and seed for members without a photo, as in the reference.
