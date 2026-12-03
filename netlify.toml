@@ -1,0 +1,28 @@
+# Netlify: builds main into production at karnal-lab.netlify.app.
+# Each production deploy costs credits (15 of 300 a month on the free plan): work on dev, merge to main at milestones.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Astro 7 needs Node 22.23.4 or newer.
+  NODE_VERSION = "24"
+
+# Hashed build assets (scripts, fonts, images) never change under the same name.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/publications.bib"
+  [headers.values]
+    Content-Type = "application/x-bibtex; charset=utf-8"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
