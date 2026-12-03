@@ -1,5 +1,6 @@
 ---
-// The group photo, cropped to 2:1 as in the reference, with its caption.
+// The group photo, shown whole with its caption. The reference cropped it to 2:1, which cut off
+// the students' heads (the tallest is at the photo's top edge), so it keeps its own proportions.
 import { Image } from 'astro:assets';
 import { getPeople } from '../../lib/content';
 import { img } from '../../lib/images';
@@ -15,6 +16,6 @@ const meta = group && img(group.src);
 
 <style>
   .group { position: relative; margin: 0 0 40px }
-  .group :global(img) { width: 100%; aspect-ratio: 1280/640; object-fit: cover; object-position: 50% 45%; border-radius: 6px }
+  .group :global(img) { display: block; width: 100%; height: auto; border-radius: 6px }
   figcaption { margin-top: 12px; font: 500 11.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
 </style>
