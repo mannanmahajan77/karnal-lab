@@ -17,7 +17,7 @@
   featured: true
   note: Not on the current site; found on OpenAlex.
   figure: # home page plate: SEM of the pillar array, Fig. 1
-    images: [reference/homepage/assets/img/langmuir-2026-sem.jpg]
+    images: [src/assets/img/langmuir-2026-sem.jpg]
     labels: [Pillar array, SEM]
     credit: Langmuir 42, 5440 (2026), Fig. 1, CC BY 4.0
 
@@ -35,7 +35,7 @@
   topics: [Adhesion]
   featured: true
   figure: # home page plate: rigid vs soft probe, Fig. 3 (frame 3 of each)
-    images: [reference/homepage/assets/img/prl-plate-rigid.jpg, reference/homepage/assets/img/prl-plate-soft.jpg]
+    images: [src/assets/img/prl-plate-rigid.jpg, src/assets/img/prl-plate-soft.jpg]
     labels: [Rigid probe, Soft probe]
     credit: Phys. Rev. Lett. 131, 138201 (2023), Fig. 3
 
@@ -140,6 +140,6 @@
   topics: [Adhesion, Underwater adhesion]
   featured: true
   figure: # home page plate: debonding in air vs under water, Fig. 6 (frame 4)
-    images: [reference/homepage/assets/img/acsami-2017-air.jpg, reference/homepage/assets/img/acsami-2017-water.jpg]
+    images: [src/assets/img/acsami-2017-air.jpg, src/assets/img/acsami-2017-water.jpg]
     labels: [In air, Under water]
     credit: ACS Appl. Mater. Interfaces 9, 42344 (2017), Fig. 6

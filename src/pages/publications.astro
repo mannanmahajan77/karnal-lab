@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import PublicationList from '../components/PublicationList.astro';
+import { getPublications, getSite } from '../lib/content';
+const pubs = await getPublications();
+const site = await getSite();
+const first = Math.min(...pubs.map((p) => p.year));
+---
+<BaseLayout title="Publications" description={`Every paper from the ${site.name} and Preetika Karnal since ${first}.`}>
+  <div class="wrap">
+    <PageHead label="Publications" title="Publications" intro={`${pubs.length} publications since ${first}, newest first.`} />
+    <PublicationList pubs={pubs} />
+  </div>
+</BaseLayout>

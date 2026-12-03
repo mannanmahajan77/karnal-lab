@@ -14,6 +14,7 @@ summary: >- # CONFIRM
   high-throughput experiments and data to design adhesives and plastics that
   can be reused and recycled.
 recruiting: The lab is looking for motivated students for projects and PhD positions.
+recruiting_short: Now recruiting students. # top bar on phones
 
 contact:
   email: karnal@iiti.ac.in # confirmed by Mannan, Dec 2026
@@ -34,17 +35,30 @@ links:
   institute: https://www.iiti.ac.in/
   un_sdgs: https://sdgs.un.org/goals
 
+# Navigation from CLAUDE.md. On the home page links jump to `anchor`; elsewhere they go to `href`.
 nav:
   - label: Research
     href: /research
-  - label: People
-    href: /people
+    anchor: "#research"
+  - label: Highlight
+    href: /#highlight
+    anchor: "#highlight"
   - label: Publications
     href: /publications
+    anchor: "#publications"
+  - label: People
+    href: /people
+    anchor: "#people"
   - label: News
     href: /news
-  - label: Join
-    href: /join
+    anchor: "#news"
+  - label: Contact
+    href: /contact
+    anchor: "#contact"
+nav_cta:
+  label: Join the lab
+  href: /join
+  anchor: "#join"
 
 join:
   intro: The lab is looking for motivated students for projects and PhD positions.

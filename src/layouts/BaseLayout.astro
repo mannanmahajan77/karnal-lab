@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import TopBar from '../components/TopBar.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getPeople, getSite } from '../lib/content';
+
+interface Props {
+  /** Page title; the lab name is appended. Leave empty on the home page. */
+  title?: string;
+  description?: string;
+  /** Home page: the header and footer links jump to sections. */
+  home?: boolean;
+  /** Absolute or root-relative URL of the Open Graph image (per page from phase 6). */
+  ogImage?: string;
+  noindex?: boolean;
+  /** Extra JSON-LD objects for this page (Person, ScholarlyArticle...). */
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description, home = false, ogImage, noindex = false, jsonLd = [] } = Astro.props;
+const site = await getSite();
+const people = await getPeople();
+
+const fullTitle = title ? `${title} | ${site.short_name}, ${site.institute_short}` : `${site.short_name}, ${site.institute_short}`;
+const desc = description ?? `The ${site.name} at ${site.institute_short} studies how soft polymers stick, slide and come apart, and designs adhesives and plastics that can be reused and recycled.`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = ogImage ? new URL(ogImage, Astro.site).href : undefined;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'ResearchOrganization',
+  name: site.name,
+  alternateName: site.short_name,
+  url: Astro.site?.href,
+  email: site.contact.email,
+  parentOrganization: { '@type': 'CollegeOrUniversity', name: site.institute, url: site.links.institute },
+  address: site.contact.address.join(', '),
+  founder: { '@type': 'Person', name: people.pi.name, jobTitle: people.pi.title },
+};
+const ld = [org, ...jsonLd];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#F6F3EE" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    {og && <meta property="og:image" content={og} />}
+    <meta name="twitter:card" content={og ? 'summary_large_image' : 'summary'} />
+
+    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#top">Skip to content</a>
+    <TopBar home={home} />
+    <Header home={home} />
+    <main id="top" tabindex="-1">
+      <slot />
+    </main>
+    <Footer home={home} />
+  </body>
+</html>
+
+<style>
+  main:focus { outline: none }
+</style>

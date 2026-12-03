@@ -1,0 +1,30 @@
+---
+import { getSite } from '../lib/content';
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const site = await getSite();
+const joinHref = home ? site.nav_cta.anchor : site.nav_cta.href;
+---
+{site.recruiting && (
+  <div class="topbar">
+    <div class="wrap">
+      <span class="label">Openings</span>
+      <span class="tb-long">{site.recruiting}</span>
+      {site.recruiting_short && <span class="tb-short">{site.recruiting_short}</span>}
+      <a href={joinHref}>How to join</a>
+    </div>
+  </div>
+)}
+
+<style>
+  .topbar { background: var(--lagoon); color: var(--sand); font-size: 14px }
+  .wrap { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 42px; padding-block: 8px; text-align: center; flex-wrap: wrap }
+  a { color: var(--sand); font-weight: 600; text-underline-offset: 3px }
+  .label { color: var(--film) }
+  .tb-short { display: none }
+  @media (max-width: 600px) {
+    .topbar { font-size: 13px }
+    .tb-long { display: none }
+    .tb-short { display: inline }
+  }
+</style>

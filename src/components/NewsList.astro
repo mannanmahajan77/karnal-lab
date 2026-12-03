@@ -1,0 +1,28 @@
+---
+import { formatDate, type NewsItem } from '../lib/content';
+interface Props { items: NewsItem[] }
+const { items } = Astro.props;
+const typeName: Record<NewsItem['type'], string> = { paper: 'Paper', project: 'Project', talk: 'Talk', award: 'Award', people: 'People', event: 'Event' };
+---
+<ol class="news">
+  {items.map((n) => (
+    <li class="item">
+      <time datetime={n.date}>{formatDate(n.date)}</time>
+      <span class="tag">{typeName[n.type]}</span>
+      <div>
+        <p class="t">{n.title}</p>
+        {n.text && <p class="x">{n.text}</p>}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .news { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink) }
+  .item { display: grid; grid-template-columns: 160px 120px minmax(0, 1fr); gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--rule); align-items: baseline }
+  time { font: 500 13px/1.3 var(--mono); color: var(--muted); letter-spacing: .04em }
+  .tag { justify-self: start }
+  .t { margin: 0; font: 400 22px/1.35 var(--serif); letter-spacing: -.005em }
+  .x { margin: 8px 0 0; font-size: 15.5px; color: var(--ink-2); max-width: 40em }
+  @media (max-width: 900px) { .item { grid-template-columns: 1fr; gap: 10px } }
+</style>

@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import ThreadList from '../../components/ThreadList.astro';
+import { getResearch } from '../../lib/content';
+const { umbrella } = await getResearch();
+---
+<BaseLayout title="Research" description={umbrella.summary}>
+  <div class="wrap">
+    <PageHead label="Research" title={umbrella.title} intro={umbrella.summary}>
+      {umbrella.link && <p class="more"><a class="link" href={umbrella.link.href}>{umbrella.link.label} <span aria-hidden="true">&#8599;</span></a></p>}
+    </PageHead>
+    <ThreadList />
+  </div>
+</BaseLayout>
+<style>.more { margin: 28px 0 0 }</style>

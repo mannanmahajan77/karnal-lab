@@ -1,0 +1,87 @@
+---
+import Logo from './Logo.astro';
+import { getSite } from '../lib/content';
+
+interface Props {
+  /** On the home page the links jump to its sections; elsewhere they go to pages. */
+  home?: boolean;
+}
+const { home = false } = Astro.props;
+const site = await getSite();
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const target = (item: { href: string; anchor: string }) => (home ? item.anchor : item.href);
+const isCurrent = (href: string) => !home && href !== '/' && !href.includes('#') && (path === href || path.startsWith(href + '/'));
+---
+<header class="head" id="head">
+  <div class="wrap">
+    <a class="brand" href={home ? '#top' : '/'} aria-label={`${site.short_name}, home`}>
+      <Logo />
+      <span class="brand-name">{site.short_name}</span>
+      <span class="brand-sub">{site.institute_short}</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      {site.nav.map((item) => (
+        <a href={target(item)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
+      <a class="btn solid" href={target(site.nav_cta)} aria-current={isCurrent(site.nav_cta.href) ? 'page' : undefined}>{site.nav_cta.label}</a>
+    </nav>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<script>
+  const head = document.getElementById('head');
+  const nav = document.getElementById('nav');
+  const btn = document.getElementById('menu-btn');
+  if (head && nav && btn) {
+    const onScroll = () => head.classList.toggle('scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    const setOpen = (open: boolean) => {
+      nav.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Close' : 'Menu';
+    };
+    btn.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); btn.focus(); }
+    });
+  }
+</script>
+
+<style>
+  .head {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(246, 243, 238, .88);
+    backdrop-filter: saturate(1.3) blur(14px); -webkit-backdrop-filter: saturate(1.3) blur(14px);
+    border-bottom: 1px solid transparent; transition: border-color .25s;
+  }
+  .head:global(.scrolled) { border-bottom-color: var(--rule) }
+  .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; gap: 24px }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex: none }
+  .brand :global(svg) { width: 34px; height: 34px }
+  .brand-name { font: 500 23px/1 var(--serif); letter-spacing: -.01em }
+  .brand-sub { font: 500 11px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding-left: 12px; border-left: 1px solid var(--rule) }
+  .nav { display: flex; align-items: center; gap: 30px }
+  .nav a { font-size: 15px; text-decoration: none; color: var(--ink-2) }
+  .nav a:hover { color: var(--ink) }
+  .nav a[aria-current='page']:not(.btn) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ember); text-underline-offset: 6px }
+  .nav .btn { height: 44px; padding: 0 18px; color: var(--paper); white-space: nowrap }
+  .menu-btn { display: none; background: none; border: 1px solid var(--rule); border-radius: 4px; height: 44px; padding: 0 16px; font-weight: 600; font-size: 15px; cursor: pointer }
+
+  @media (max-width: 1080px) {
+    .nav a:not(.btn) { display: none }
+    .menu-btn { display: inline-flex; align-items: center }
+    .nav:global(.open) { position: absolute; top: 76px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; background: var(--paper); border-bottom: 1px solid var(--rule); padding: 8px var(--gut) 20px }
+    .nav:global(.open) a:not(.btn) { display: block; padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 17px }
+    .nav:global(.open) .btn { margin-top: 16px }
+  }
+  @media (max-width: 900px) {
+    .brand-sub { display: none }
+  }
+  @media (max-width: 600px) {
+    .nav:not(:global(.open)) .btn { display: none }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+// Lagoon band: how to apply with the email on the left, position cards on the right.
+// The mosaic, Lucide icons and copy-address button arrive with the home page port (phase 2).
+import { getSite } from '../lib/content';
+interface Props { title?: string; headingLevel?: 1 | 2 }
+const site = await getSite();
+const { title = 'We are looking for motivated students.', headingLevel = 2 } = Astro.props;
+const H = `h${headingLevel}` as 'h1' | 'h2';
+const mailto = `mailto:${site.contact.email}${site.join.mail_subject ? `?subject=${encodeURIComponent(site.join.mail_subject)}` : ''}`;
+---
+<section class="join" id="join" aria-labelledby="join-title">
+  <div class="wrap">
+    <div>
+      <span class="label on-dark">Join the lab</span>
+      <H class="h2" id="join-title">{title}</H>
+      {site.join.intro && <p class="intro">{site.join.intro}</p>}
+      {site.join.how_to_apply && (
+        <div class="apply">
+          <h3>How to apply</h3>
+          <p>{site.join.how_to_apply}</p>
+          <a class="btn sand" href={mailto}>{site.contact.email}</a>
+        </div>
+      )}
+    </div>
+    <div class="positions">
+      {site.join.positions.map((p) => (
+        <div class="pos"><span class="pos-k">{p.title}</span><h3>{p.heading}</h3><p>{p.text}</p></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .join { background: var(--lagoon); color: var(--sand) }
+  .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 64px; padding-top: 120px; padding-bottom: 120px }
+  .h2 { color: #FFF }
+  .intro { color: var(--lagoon-text) }
+  .positions { display: grid; gap: 16px; align-content: center }
+  .pos { background: var(--sand); color: var(--ink); border-radius: 6px; padding: 26px 26px 24px }
+  .pos-k { display: block; font: 500 11px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ember-text); margin-bottom: 12px }
+  .pos h3 { margin: 0 0 8px; font: 400 25px/1.15 var(--serif) }
+  .pos p { margin: 0; font-size: 15.5px; color: var(--ink-2) }
+  .apply { margin-top: 40px; padding-top: 28px; border-top: 1px solid rgba(185, 201, 201, .28); max-width: 34em }
+  .apply h3 { margin: 0 0 10px; font: 400 25px/1.15 var(--serif); color: #FFF }
+  .apply p { margin: 0 0 22px; font-size: 16.5px; line-height: 1.6; color: var(--lagoon-text) }
+  .btn.sand { background: var(--sand); color: var(--ink); border-color: var(--sand) }
+  .btn.sand:hover { background: #FFF; border-color: #FFF }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; gap: 40px; padding-top: 84px; padding-bottom: 84px } }
+  @media (max-width: 600px) { .btn.sand { width: 100% } }
+</style>

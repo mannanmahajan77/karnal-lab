@@ -1,0 +1,8 @@
+---
+// Author list as published, with P. Karnal in bold and * after co-first authors.
+import { isPI, shortName } from '../lib/content';
+interface Props { authors: string[]; coFirst?: string[] }
+const { authors, coFirst = [] } = Astro.props;
+const list = authors.map((a) => ({ name: shortName(a), pi: isPI(a), star: coFirst.includes(a) }));
+---
+{list.map((a, i) => (<>{a.pi ? <b>{a.name}</b> : a.name}{a.star && '*'}{i < list.length - 1 && ', '}</>))}

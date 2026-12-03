@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import NewsList from '../components/NewsList.astro';
+import { getNews, getSite } from '../lib/content';
+const news = await getNews();
+const site = await getSite();
+---
+<BaseLayout title="News" description={`Papers, projects and other news from the ${site.name}.`}>
+  <div class="wrap">
+    <PageHead label="News" title="Lab news" />
+    <NewsList items={news} />
+  </div>
+</BaseLayout>

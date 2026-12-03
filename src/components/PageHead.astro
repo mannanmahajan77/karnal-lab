@@ -1,0 +1,15 @@
+---
+// Top of every inner page: label, headline and an optional intro.
+interface Props { label: string; title: string; intro?: string }
+const { label, title, intro } = Astro.props;
+---
+<div class="page-head">
+  <span class="label">{label}</span>
+  <h1 class="h2 page-title">{title}</h1>
+  {intro && <p class="intro">{intro}</p>}
+  <slot />
+</div>
+
+<style>
+  .page-title { font-size: clamp(40px, 5vw, 72px); line-height: 1.02; letter-spacing: -.025em }
+</style>

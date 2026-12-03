@@ -1,0 +1,54 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import PublicationList from '../../components/PublicationList.astro';
+import { getPublications, getResearch } from '../../lib/content';
+import { img } from '../../lib/images';
+
+export const getStaticPaths = (async () => {
+  const { threads } = await getResearch();
+  return threads.map((thread) => ({ params: { slug: thread.slug }, props: { thread } }));
+}) satisfies GetStaticPaths;
+
+const { thread } = Astro.props;
+const relatedIds = new Set(thread.related.map((r) => r.id));
+const related = (await getPublications()).filter((p) => relatedIds.has(p.id));
+// Her figures from the old site are 605 px wide at most: never shown larger (CLAUDE.md).
+const fig = thread.figure && img(thread.figure.src);
+---
+<BaseLayout title={thread.title} description={thread.summary}>
+  <div class="wrap">
+    <p class="crumb"><a href="/research">Research</a></p>
+    <PageHead label={thread.label} title={thread.question} intro={thread.summary}>
+      <p class="formal">{thread.title}</p>
+    </PageHead>
+
+    {fig && thread.figure && (
+      <figure class="fig">
+        <Image src={fig} alt={thread.figure.alt} width={Math.min(fig.width, 605)} />
+        {thread.figure.caption && <figcaption>{thread.figure.caption}</figcaption>}
+      </figure>
+    )}
+
+    {related.length > 0 && (
+      <section class="related" aria-labelledby="related-title">
+        <h2 id="related-title" class="label quiet">Related papers</h2>
+        <PublicationList pubs={related} headingLevel={3} />
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .crumb { margin: 40px 0 -40px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase }
+  .crumb a { color: var(--muted); text-decoration: none }
+  .crumb a:hover { color: var(--ink) }
+  .formal { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); max-width: 36em; font: 500 11.5px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+  .fig { margin: 0 0 72px; max-width: 605px }
+  .fig figcaption { margin-top: 12px; font-size: 14px; color: var(--muted) }
+  .related { padding-bottom: 40px }
+  .related .label { margin: 0 0 20px }
+  @media (max-width: 900px) { .crumb { margin: 28px 0 -28px } }
+</style>
