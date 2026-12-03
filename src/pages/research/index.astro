@@ -1,16 +1,34 @@
 ---
+// Research: the umbrella aim, the three threads in the home page's design (each linking to its page),
+// then the approach wheel, the five tools and her original approach figure.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import ThreadList from '../../components/ThreadList.astro';
-import { getResearch } from '../../lib/content';
-const { umbrella } = await getResearch();
+import Thread from '../../components/home/Thread.astro';
+import Approach from '../../components/home/Approach.astro';
+import { getHighlight, getPublications, getResearch, threadMosaics } from '../../lib/content';
+const { umbrella, threads } = await getResearch();
+const pubs = await getPublications();
+const hl = await getHighlight();
 ---
 <BaseLayout title="Research" description={umbrella.summary}>
   <div class="wrap">
     <PageHead label="Research" title={umbrella.title} intro={umbrella.summary}>
       {umbrella.link && <p class="more"><a class="link" href={umbrella.link.href}>{umbrella.link.label} &#8599;</a></p>}
     </PageHead>
-    <ThreadList />
+    <div class="threads">
+      {threads.map((t, i) => {
+        const ids = t.related.map((r) => r.id);
+        const relId = ids.includes(hl.publication.id) ? hl.publication.id : ids[0];
+        return (
+          <Thread thread={t} flip={i % 2 === 1} mosaic={threadMosaics[i % 3]!} related={pubs.find((p) => p.id === relId)}
+            relatedIsHighlight={relId === hl.publication.id} highlightHref={`/research/${t.slug}#highlight`} more headingLevel={2} />
+        );
+      })}
+    </div>
   </div>
+  <Approach figure />
 </BaseLayout>
-<style>.more { margin: 28px 0 0 }</style>
+
+<style>
+  .more { margin: 28px 0 0 }
+</style>

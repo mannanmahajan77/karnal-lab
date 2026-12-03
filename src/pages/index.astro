@@ -1,7 +1,6 @@
 ---
 // Home: the whole story in one long page, ported from reference/homepage/index.html.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Mosaic from '../components/Mosaic.astro';
 import Hero from '../components/home/Hero.astro';
 import Approach from '../components/home/Approach.astro';
 import Research from '../components/home/Research.astro';
@@ -16,7 +15,6 @@ const site = await getSite();
 const news = await getNews();
 ---
 <BaseLayout home description={`The ${site.name} at ${site.institute_short} studies how soft polymers stick, slide and come apart, and designs adhesives and plastics that can be reused and recycled.`}>
-  <Mosaic />
   <Hero />
   <Approach />
   <Research />

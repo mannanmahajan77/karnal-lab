@@ -1,119 +1,42 @@
 ---
-import { Image } from 'astro:assets';
+// People: the PI's profile, current members, past researchers and the group photo, in the home page's design.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { getPeople, getSite, linkLabel } from '../lib/content';
-import { img, requireImg } from '../lib/images';
+import PI from '../components/home/PI.astro';
+import MemberGrid from '../components/people/MemberGrid.astro';
+import Alumni from '../components/people/Alumni.astro';
+import GroupPhoto from '../components/people/GroupPhoto.astro';
+import { getPeople, getSite } from '../lib/content';
 
 const site = await getSite();
-const people = await getPeople();
-const { pi } = people;
-const piPhoto = requireImg(pi.photo);
-const profiles = pi.links.flatMap((key) => (site.links[key] ? [{ label: linkLabel[key] ?? key, href: site.links[key] }] : []));
-const group = people.group_photo && { ...people.group_photo, meta: img(people.group_photo.src) };
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const { pi } = await getPeople();
+const sameAs = pi.links.flatMap((k) => (site.links[k] ? [site.links[k]] : []));
 const piJsonLd = {
   '@context': 'https://schema.org', '@type': 'Person', name: pi.name, honorificPrefix: pi.honorific || undefined,
-  jobTitle: pi.title, worksFor: { '@type': 'ResearchOrganization', name: site.name }, sameAs: profiles.map((p) => p.href),
+  jobTitle: pi.title, worksFor: { '@type': 'ResearchOrganization', name: site.name },
+  affiliation: { '@type': 'CollegeOrUniversity', name: site.institute }, email: site.contact.email, sameAs,
+  alumniOf: pi.career.filter((c) => !/Professor/.test(c.role)).map((c) => ({ '@type': 'CollegeOrUniversity', name: c.place })),
 };
 ---
 <BaseLayout title="People" description={`${pi.honorific} ${pi.name} and the members of the ${site.name}.`} jsonLd={[piJsonLd]}>
   <div class="wrap">
-    <PageHead label="People" title="The team" />
-
-    <section class="pi" aria-labelledby="pi-name">
-      <Image src={piPhoto} alt={pi.photo_alt} width={Math.min(piPhoto.width, 612)} class="pi-photo" />
-      <div>
-        <span class="label">Principal investigator</span>
-        <h2 class="name" id="pi-name">{pi.honorific} {pi.name}</h2>
-        <p class="role">{pi.title}, {pi.department}</p>
-        <p class="bio">{pi.bio}</p>
-        {profiles.length > 0 && <p class="profiles">{profiles.map((p) => <a href={p.href}>{p.label} <span aria-hidden="true">&#8599;</span></a>)}</p>}
-        <h3 class="sub">Career</h3>
-        <ol class="career">
-          {pi.career.map((c) => (
-            <li>
-              <b>{c.place}</b>
-              <span>{c.role}{c.with && <>, with {c.with_link ? <a href={c.with_link}>Prof. {c.with}</a> : `Prof. ${c.with}`}</>}{c.years && ` (${c.years})`}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <section class="block" aria-labelledby="members-title">
-      <h2 class="label quiet" id="members-title">Current members</h2>
-      <ul class="members">
-        {people.members.map((m) => {
-          const photo = img(m.photo);
-          return (
-            <li>
-              <div class="ph">{photo ? <Image src={photo} alt={m.name} width={400} /> : <span aria-hidden="true">{initials(m.name)}</span>}</div>
-              <h3>{m.name}</h3>
-              {m.role && <p class="r">{m.role}</p>}
-              {m.project && <p class="p">{m.project}</p>}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-
-    {people.past.length > 0 && (
-      <section class="block" aria-labelledby="past-title">
-        <h2 class="label quiet" id="past-title">Past researchers</h2>
-        <ul class="past">
-          {people.past.map((p) => (
-            <li><b>{p.name}</b><span class="r">{[p.role, p.years].filter(Boolean).join(', ')}</span>{p.project && <p>{p.project}</p>}</li>
-          ))}
-        </ul>
-      </section>
-    )}
-
-    {group?.meta && (
-      <figure class="group">
-        <Image src={group.meta} alt={group.alt} widths={[640, 960, 1280]} sizes="(max-width: 1240px) 100vw, 1112px" />
-        {group.caption && <figcaption>{group.caption}</figcaption>}
-      </figure>
-    )}
+    <PageHead label="People" title={site.home.people.heading} intro={site.home.people.intro} />
   </div>
+  <PI page />
+  <section class="sec tight members" aria-labelledby="members-title">
+    <div class="wrap">
+      <h2 class="label quiet sub" id="members-title">Current members</h2>
+      <MemberGrid joinHref="/join" />
+      <Alumni headingLevel={2} />
+    </div>
+  </section>
+  <section class="sec tight last" aria-label="Group photo">
+    <div class="wrap"><GroupPhoto /></div>
+  </section>
 </BaseLayout>
 
 <style>
-  .pi { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; padding-top: 32px; border-top: 1px solid var(--ink) }
-  .pi :global(.pi-photo) { border-radius: 6px; width: 100%; max-width: 612px }
-  .name { margin: 16px 0 0; font: 400 clamp(30px, 3vw, 42px)/1.08 var(--serif); letter-spacing: -.018em }
-  .role { margin: 12px 0 0; font: 500 12px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted) }
-  .bio { margin: 22px 0 0; color: var(--ink-2); max-width: 36em }
-  .profiles { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0 }
-  .profiles a { height: 42px; padding: 0 16px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); display: inline-flex; align-items: center; gap: 4px; font: 600 14px/1 var(--sans); text-decoration: none }
-  .profiles a:hover { border-color: var(--ink) }
-  .sub { margin: 40px 0 0; font: 500 12px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted) }
-  .career { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--rule) }
-  .career li { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--rule) }
-  .career b { font: 400 21px/1.2 var(--serif) }
-  .career span { font-size: 15px; color: var(--ink-2) }
-  .career a { text-decoration-color: var(--ember); text-underline-offset: 3px }
-  .block { margin-top: 88px }
-  .block > .label { margin: 0 0 24px }
-  .members { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px }
-  .ph { aspect-ratio: 4/5; border-radius: 6px; overflow: hidden; background: var(--lagoon); display: grid; place-items: center }
-  .ph :global(img) { width: 100%; height: 100%; object-fit: cover }
-  .ph span { font: 400 64px/1 var(--serif); color: var(--sand); letter-spacing: -.02em }
-  .members h3 { margin: 16px 0 4px; font: 400 23px/1.15 var(--serif) }
-  .r { margin: 0; font: 500 11.5px/1.45 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ember-text) }
-  .p { margin: 8px 0 0; font-size: 14px; color: var(--muted) }
-  .past { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink) }
-  .past li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 6fr); gap: 24px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--rule) }
-  .past b { font: 400 23px/1.2 var(--serif) }
-  .past p { margin: 0; font-size: 15px; color: var(--ink-2) }
-  .group { margin: 88px 0 0 }
-  .group :global(img) { width: 100%; border-radius: 6px }
-  .group figcaption { margin-top: 12px; font: 500 11.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
-  @media (max-width: 900px) {
-    .pi { grid-template-columns: 1fr; gap: 32px }
-    .members { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
-    .past li { grid-template-columns: 1fr 1fr; gap: 6px 24px }
-    .past li p { grid-column: 1 / -1 }
-  }
-  @media (max-width: 600px) { .past li { grid-template-columns: 1fr } }
+  .sub { margin: 0 0 24px; padding-top: 22px; border-top: 1px solid var(--ink); display: flex }
+  .members { padding-bottom: 72px }
+  .last { padding-top: 0; padding-bottom: 40px }
 </style>

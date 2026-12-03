@@ -1,0 +1,29 @@
+---
+// The lagoon panel of a research thread: mosaic behind a sand specimen card holding the thread's diagram.
+// Used on the home page, /research and each thread page. The diagram animates while its [data-play] host is on screen.
+import HighThroughput from './diagrams/HighThroughput.astro';
+import Recycling from './diagrams/Recycling.astro';
+import Debonding from './diagrams/Debonding.astro';
+import type { Thread } from '../lib/content';
+
+interface Props { thread: Thread; mosaic: { corner: string; seed: number }; class?: string }
+const { thread, mosaic, class: cls } = Astro.props;
+const Diagram = { 'high-throughput': HighThroughput, recycling: Recycling, debonding: Debonding }[thread.diagram.kind];
+---
+<div class:list={['t-vis', cls]} data-mosaic={mosaic.corner} data-seed={mosaic.seed}>
+  <div class="t-card">
+    <div class="t-card-top"><span>{thread.diagram.title}</span>{thread.diagram.note && <i>{thread.diagram.note}</i>}</div>
+    <Diagram />
+  </div>
+</div>
+
+<style>
+  .t-vis { position: relative; background: var(--lagoon); border-radius: 6px; overflow: hidden; padding: clamp(22px, 4.4%, 40px); min-height: 380px; display: flex; align-items: center }
+  .t-card { position: relative; z-index: 1; width: 100%; background: var(--sand); border-radius: 6px; padding: 16px 16px 10px; box-shadow: 0 34px 70px -34px rgba(0, 0, 0, .7) }
+  .t-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 4px 10px; border-bottom: 1px solid var(--sand-2); font: 500 11px/1.3 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--lagoon) }
+  .t-card-top i { font-style: normal; color: var(--muted) }
+  @media (max-width: 600px) {
+    .t-vis { margin-inline: calc(-1 * var(--gut)); border-radius: 0; min-height: 0; padding: 16px }
+    .t-card { padding: 12px 10px 8px }
+  }
+</style>

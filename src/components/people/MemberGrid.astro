@@ -1,0 +1,66 @@
+---
+// Current members as portrait cards (4:5), optionally led by the PI's card, ending with the join card.
+// Members without a photo show their initials on a mosaic.
+import { Image } from 'astro:assets';
+import { getPeople } from '../../lib/content';
+import { img, requireImg } from '../../lib/images';
+
+interface Props { withPI?: boolean; joinHref: string; headingLevel?: 2 | 3 | 4 }
+const { withPI = false, joinHref, headingLevel = 3 } = Astro.props;
+const people = await getPeople();
+const { pi } = people;
+const piCard = requireImg(pi.photo_card);
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+// Mosaic corner and seed for members without a photo, as in the reference.
+const mosaics = [{ corner: 'tr', seed: 45 }, { corner: 'br', seed: 46 }, { corner: 'bl', seed: 47 }, { corner: 'tl', seed: 48 }];
+let noPhoto = 0;
+---
+<div class="people">
+  {withPI && (
+    <figure class="person">
+      <div class="ph"><Image src={piCard} width={piCard.width} alt={`${pi.honorific} ${pi.name}.`} loading="lazy" /></div>
+      <figcaption><H>{pi.name}</H><span class="role">Principal investigator</span>{pi.focus && <p>{pi.focus}</p>}</figcaption>
+    </figure>
+  )}
+  {people.members.map((m) => {
+    const photo = img(m.photo);
+    const mz = photo ? undefined : mosaics[noPhoto++ % mosaics.length]!;
+    return (
+      <figure class="person">
+        {photo
+          ? <div class="ph"><Image src={photo} width={440} alt={`${m.name}.`} loading="lazy" /></div>
+          : <div class="ph" data-mosaic={mz!.corner} data-seed={mz!.seed}><span class="mono" aria-hidden="true">{initials(m.name)}</span></div>}
+        <figcaption>
+          <H>{m.name}</H>
+          {m.role && <span class="role">{m.role}</span>}
+          {(m.project || m.detail) && <p>{m.project || m.detail}</p>}
+          {m.years && <p class="yrs">{m.years}</p>}
+        </figcaption>
+      </figure>
+    );
+  })}
+  <a class="join-card on-lagoon" href={joinHref} data-mosaic="tl" data-seed="44">
+    <span class="label on-dark">Openings</span>
+    <b>Join the lab</b>
+    <span class="go">Projects and PhD positions</span>
+  </a>
+</div>
+
+<style>
+  .people { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px }
+  .person { margin: 0 }
+  .ph { position: relative; aspect-ratio: 4/5; border-radius: 6px; overflow: hidden; background: var(--lagoon) }
+  .ph :global(img) { width: 100%; height: 100%; object-fit: cover }
+  .mono { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; font: 400 64px/1 var(--serif); color: var(--sand); letter-spacing: -.02em }
+  .person :is(h2, h3, h4) { margin: 16px 0 4px; font: 400 23px/1.15 var(--serif) }
+  .role { font: 500 11.5px/1.45 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ember-text) }
+  .person p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted) }
+  .person .yrs { font: 500 12px/1.4 var(--mono); margin-top: 6px }
+  .join-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 4/5; border-radius: 6px; overflow: hidden; background: var(--lagoon); color: var(--sand); text-decoration: none; padding: 22px }
+  .join-card > * { position: relative; z-index: 1 }
+  .join-card b { font: 400 27px/1.1 var(--serif); display: block; margin: 10px 0 14px }
+  .join-card .go { font: 600 14px/1 var(--sans); border-bottom: 1px solid var(--film); align-self: flex-start; padding-bottom: 3px }
+  @media (max-width: 1080px) { .people { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+  @media (max-width: 600px) { .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px } }
+</style>

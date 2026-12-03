@@ -1,18 +1,10 @@
 ---
-// The team: group photo, current members as cards (PI first, join card last), then past researchers as ruled rows.
-import { Image } from 'astro:assets';
-import { getPeople, getSite } from '../../lib/content';
-import { img, requireImg } from '../../lib/images';
+// The team: group photo, current members as cards (PI first, join card last), then past researchers.
+import GroupPhoto from '../people/GroupPhoto.astro';
+import MemberGrid from '../people/MemberGrid.astro';
+import Alumni from '../people/Alumni.astro';
+import { getSite } from '../../lib/content';
 const site = await getSite();
-const people = await getPeople();
-const { pi } = people;
-const piCard = requireImg(pi.photo_card);
-const group = people.group_photo;
-const groupMeta = group && img(group.src);
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-// Mosaic corner and seed for members without a photo, as in the reference.
-const mosaics = [{ corner: 'tr', seed: 45 }, { corner: 'br', seed: 46 }];
-let noPhoto = 0;
 ---
 <section class="sec tight" id="people" aria-labelledby="people-title">
   <div class="wrap">
@@ -23,81 +15,8 @@ let noPhoto = 0;
       </div>
       {site.home.people.intro && <p class="intro">{site.home.people.intro}</p>}
     </div>
-    {group && groupMeta && (
-      <figure class="group">
-        <Image src={groupMeta} alt={group.alt} widths={[640, 960, 1280]} sizes="(max-width: 1240px) 100vw, 1112px" loading="lazy" />
-        {group.caption && <figcaption>{group.caption}</figcaption>}
-      </figure>
-    )}
-    <div class="people">
-      <figure class="person">
-        <div class="ph"><Image src={piCard} width={piCard.width} alt={`${pi.honorific} ${pi.name}.`} loading="lazy" /></div>
-        <figcaption><h3>{pi.name}</h3><span class="role">Principal investigator</span>{pi.focus && <p>{pi.focus}</p>}</figcaption>
-      </figure>
-      {people.members.map((m) => {
-        const photo = img(m.photo);
-        const mz = photo ? undefined : mosaics[noPhoto++ % mosaics.length]!;
-        return (
-          <figure class="person">
-            {photo
-              ? <div class="ph"><Image src={photo} width={440} alt={`${m.name}.`} loading="lazy" /></div>
-              : <div class="ph" data-mosaic={mz!.corner} data-seed={mz!.seed}><span class="mono" aria-hidden="true">{initials(m.name)}</span></div>}
-            <figcaption>
-              <h3>{m.name}</h3>
-              {m.role && <span class="role">{m.role}</span>}
-              {(m.project || m.detail) && <p>{m.project || m.detail}</p>}
-            </figcaption>
-          </figure>
-        );
-      })}
-      <a class="join-card on-lagoon" href="#join" data-mosaic="tl" data-seed="44">
-        <span class="label on-dark">Openings</span>
-        <b>Join the lab</b>
-        <span class="go">Projects and PhD positions</span>
-      </a>
-    </div>
-    {people.past.length > 0 && (
-      <div class="alumni">
-        <h3>Past researchers</h3>
-        <ul>
-          {people.past.map((p) => (
-            <li><b>{p.name}</b><span class="role">{[p.role, p.years].filter(Boolean).join(', ')}</span>{p.project && <p>{/[.?!]$/.test(p.project) ? p.project : `${p.project}.`}</p>}</li>
-          ))}
-        </ul>
-      </div>
-    )}
+    <GroupPhoto />
+    <MemberGrid withPI joinHref="#join" />
+    <Alumni />
   </div>
 </section>
-
-<style>
-  .group { position: relative; margin: 0 0 40px }
-  .group :global(img) { width: 100%; aspect-ratio: 1280/640; object-fit: cover; object-position: 50% 45%; border-radius: 6px }
-  .group figcaption { margin-top: 12px; font: 500 11.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
-  .people { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px }
-  .person { margin: 0 }
-  .ph { position: relative; aspect-ratio: 4/5; border-radius: 6px; overflow: hidden; background: var(--lagoon) }
-  .ph :global(img) { width: 100%; height: 100%; object-fit: cover }
-  .mono { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; font: 400 64px/1 var(--serif); color: var(--sand); letter-spacing: -.02em }
-  .person h3 { margin: 16px 0 4px; font: 400 23px/1.15 var(--serif) }
-  .role { font: 500 11.5px/1.45 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ember-text) }
-  .person p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted) }
-  .join-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 4/5; border-radius: 6px; overflow: hidden; background: var(--lagoon); color: var(--sand); text-decoration: none; padding: 22px }
-  .join-card > * { position: relative; z-index: 1 }
-  .join-card b { font: 400 27px/1.1 var(--serif); display: block; margin: 10px 0 14px }
-  .join-card .go { font: 600 14px/1 var(--sans); border-bottom: 1px solid var(--film); align-self: flex-start; padding-bottom: 3px }
-  .alumni { margin-top: 64px; border-top: 1px solid var(--ink) }
-  .alumni h3 { margin: 22px 0 4px; font: 500 12px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted) }
-  .alumni ul { list-style: none; margin: 0; padding: 0 }
-  .alumni li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 6fr); gap: 24px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--rule) }
-  .alumni b { font: 400 23px/1.2 var(--serif) }
-  .alumni p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2) }
-  @media (max-width: 1080px) { .people { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
-  @media (max-width: 900px) {
-    .alumni li { grid-template-columns: 1fr 1fr; gap: 6px 24px }
-    .alumni li p { grid-column: 1 / -1 }
-  }
-  @media (max-width: 600px) {
-    .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
-    .alumni li { grid-template-columns: 1fr }
-  }
-</style>

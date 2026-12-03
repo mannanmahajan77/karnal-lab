@@ -3,6 +3,7 @@ import '../styles/global.css';
 import TopBar from '../components/TopBar.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Mosaic from '../components/Mosaic.astro';
 import { getPeople, getSite } from '../lib/content';
 
 interface Props {
@@ -72,6 +73,7 @@ const ld = [org, ...jsonLd];
       <slot />
     </main>
     <Footer home={home} />
+    <Mosaic />
   </body>
 </html>
 

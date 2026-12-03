@@ -1,54 +1,107 @@
 ---
+// One research thread in depth: the question as the headline, the narrative, the thread's diagram,
+// her original figure from the old site, the PRL highlight where it belongs, related papers, other threads.
 import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHead from '../../components/PageHead.astro';
+import ThreadVisual from '../../components/ThreadVisual.astro';
+import Highlight from '../../components/home/Highlight.astro';
 import PublicationList from '../../components/PublicationList.astro';
-import { getPublications, getResearch } from '../../lib/content';
+import ThreadList from '../../components/ThreadList.astro';
+import { getHighlight, getPublications, getResearch, threadMosaics } from '../../lib/content';
 import { img } from '../../lib/images';
 
 export const getStaticPaths = (async () => {
   const { threads } = await getResearch();
-  return threads.map((thread) => ({ params: { slug: thread.slug }, props: { thread } }));
+  return threads.map((thread, index) => ({ params: { slug: thread.slug }, props: { thread, index } }));
 }) satisfies GetStaticPaths;
 
-const { thread } = Astro.props;
-const relatedIds = new Set(thread.related.map((r) => r.id));
-const related = (await getPublications()).filter((p) => relatedIds.has(p.id));
-// Her figures from the old site are 605 px wide at most: never shown larger (CLAUDE.md).
+const { thread, index } = Astro.props;
+const hl = await getHighlight();
+const relatedIds = thread.related.map((r) => r.id);
+const related = (await getPublications()).filter((p) => relatedIds.includes(p.id));
+const showHighlight = relatedIds.includes(hl.publication.id);
+// Her figures are scientific figures: shown at their own size, 605 px at most, never cropped or upscaled.
 const fig = thread.figure && img(thread.figure.src);
 ---
 <BaseLayout title={thread.title} description={thread.summary}>
   <div class="wrap">
-    <p class="crumb"><a href="/research">Research</a></p>
-    <PageHead label={thread.label} title={thread.question} intro={thread.summary}>
-      <p class="formal">{thread.title}</p>
-    </PageHead>
-
-    {fig && thread.figure && (
-      <figure class="fig">
-        <Image src={fig} alt={thread.figure.alt} width={Math.min(fig.width, 605)} />
-        {thread.figure.caption && <figcaption>{thread.figure.caption}</figcaption>}
-      </figure>
-    )}
-
-    {related.length > 0 && (
-      <section class="related" aria-labelledby="related-title">
-        <h2 id="related-title" class="label quiet">Related papers</h2>
-        <PublicationList pubs={related} headingLevel={3} />
-      </section>
-    )}
+    <nav class="crumb" aria-label="Breadcrumb"><a href="/research">Research</a><span aria-hidden="true">/</span><span aria-current="page">{thread.label}</span></nav>
+    <header class="t-head">
+      <div>
+        <span class="label">{thread.label}</span>
+        <h1 class="t-title">{thread.question}</h1>
+        <p class="intro">{thread.summary}</p>
+        <p class="formal">{thread.title}</p>
+      </div>
+      <div class="vis" data-play>
+        <ThreadVisual thread={thread} mosaic={threadMosaics[index % 3]!} />
+      </div>
+    </header>
   </div>
+
+  {fig && thread.figure && (
+    <section class="sec tight fig-sec" aria-labelledby="fig-title">
+      <div class="wrap fig-grid">
+        <div>
+          <span class="label">Figure</span>
+          <h2 class="fig-h" id="fig-title">{thread.figure.caption || thread.title}</h2>
+        </div>
+        <figure class="fig">
+          <Image src={fig} alt={thread.figure.alt} width={Math.min(fig.width, 605)} />
+        </figure>
+      </div>
+    </section>
+  )}
+
+  {showHighlight && <Highlight />}
+
+  {related.length > 0 && (
+    <section class="sec" aria-labelledby="related-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="label">Related papers</span>
+            <h2 class="h2" id="related-title">{related.length === 1 ? 'One paper on this question' : 'Papers on this question'}</h2>
+          </div>
+        </div>
+        <PublicationList pubs={related} headingLevel={3} />
+      </div>
+    </section>
+  )}
+
+  <section class="sec tight others" aria-labelledby="others-title">
+    <div class="wrap">
+      <h2 class="label quiet" id="others-title">Other research threads</h2>
+      <ThreadList exclude={thread.slug} headingLevel={3} />
+    </div>
+  </section>
 </BaseLayout>
 
+<script>
+  import { watchPlay } from '../../scripts/motion';
+  document.querySelectorAll('.vis[data-play]').forEach(watchPlay);
+</script>
+
 <style>
-  .crumb { margin: 40px 0 -40px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase }
+  .crumb { display: flex; gap: 10px; padding-top: 40px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
   .crumb a { color: var(--muted); text-decoration: none }
   .crumb a:hover { color: var(--ink) }
-  .formal { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); max-width: 36em; font: 500 11.5px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
-  .fig { margin: 0 0 72px; max-width: 605px }
-  .fig figcaption { margin-top: 12px; font-size: 14px; color: var(--muted) }
-  .related { padding-bottom: 40px }
-  .related .label { margin: 0 0 20px }
-  @media (max-width: 900px) { .crumb { margin: 28px 0 -28px } }
+  .crumb [aria-current] { color: var(--ink-2) }
+  .t-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: center; padding: 48px 0 96px }
+  .t-title { font: 400 clamp(40px, 4.6vw, 66px)/1.03 var(--serif); letter-spacing: -.025em; margin: 20px 0 0; text-wrap: balance }
+  .formal { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); max-width: 31em; font: 500 11.5px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+  .fig-sec { background: var(--card); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding-bottom: 120px }
+  .sec.tight.fig-sec { padding-top: 96px }
+  .fig-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start }
+  .fig-h { margin: 20px 0 0; font: 400 clamp(26px, 2.4vw, 34px)/1.15 var(--serif); letter-spacing: -.015em; text-wrap: balance }
+  .fig { margin: 0; max-width: 605px }
+  .fig :global(img) { width: auto; max-width: 100%; border-radius: 4px; border: 1px solid var(--rule) }
+  .others .label { margin: 0 0 20px }
+  @media (max-width: 900px) {
+    .t-head, .fig-grid { grid-template-columns: 1fr; gap: 40px }
+    .t-head { padding: 32px 0 72px }
+    .crumb { padding-top: 28px }
+    .sec.tight.fig-sec { padding-top: 72px; padding-bottom: 84px }
+  }
 </style>

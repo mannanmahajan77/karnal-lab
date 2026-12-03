@@ -1,8 +1,15 @@
 ---
 // Approach: text beside the five-tool wheel (Lucide icons), then the five definitions.
+import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
 import { getResearch } from '../../lib/content';
+import { img } from '../../lib/images';
+
+interface Props { /** Show her original approach figure from the old site under the definitions (on /research). */ figure?: boolean; tight?: boolean }
+const { figure = false, tight = false } = Astro.props;
 const { umbrella } = await getResearch();
+// Her figures are scientific figures: shown at their own size, 605 px at most, never cropped or upscaled.
+const fig = figure && umbrella.figure ? img(umbrella.figure.src) : undefined;
 const tools = umbrella.tools;
 // Wheel geometry from the reference: five nodes on a 190 px orbit around (320, 290), starting at the top.
 const nodes = [
@@ -15,7 +22,7 @@ const nodes = [
 const names = tools.map((t) => t.name.toLowerCase());
 const aria = `Diagram: ${umbrella.goal.toLowerCase()} at the centre, surrounded by ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`;
 ---
-<section class="sec" id="approach" aria-labelledby="approach-title">
+<section class:list={['sec', { tight }]} id="approach" aria-labelledby="approach-title">
   <div class="wrap">
     <div class="approach">
       <div>
@@ -43,6 +50,12 @@ const aria = `Diagram: ${umbrella.goal.toLowerCase()} at the centre, surrounded 
     <div class="tools">
       {tools.map((t) => <div class="tool"><b>{t.name}</b><p>{t.text}</p></div>)}
     </div>
+    {fig && umbrella.figure && (
+      <figure class="orig">
+        <Image src={fig} alt={umbrella.figure.alt} width={Math.min(fig.width, 605)} />
+        {umbrella.figure.caption && <figcaption>{umbrella.figure.caption}</figcaption>}
+      </figure>
+    )}
   </div>
 </section>
 
@@ -71,6 +84,9 @@ const aria = `Diagram: ${umbrella.goal.toLowerCase()} at the centre, surrounded 
   .wheel:global(.in) .orbit { stroke-dashoffset: 0 }
   .wheel:global(.in) .spoke { opacity: .5 }
   .wheel:global(.in) .node { opacity: 1; transform: none }
+  .orig { margin: 64px 0 0; max-width: 605px }
+  .orig :global(img) { width: auto; max-width: 100%; border-radius: 4px; border: 1px solid var(--rule) }
+  .orig figcaption { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--muted) }
   .tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 64px; border-top: 1px solid var(--rule) }
   .tool { padding: 22px 22px 4px 0 }
   .tool + .tool { padding-left: 22px; border-left: 1px solid var(--rule) }

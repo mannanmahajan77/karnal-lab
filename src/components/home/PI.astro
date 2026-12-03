@@ -3,14 +3,24 @@
 import { Image } from 'astro:assets';
 import { getPeople, getSite, linkLabel } from '../../lib/content';
 import { requireImg } from '../../lib/images';
+interface Props {
+  /** On /people the section follows the page head, so it starts higher and the card portrait is shown at its full 220 px. */
+  page?: boolean;
+}
+const { page = false } = Astro.props;
 const site = await getSite();
 const { pi } = await getPeople();
 const card = requireImg(pi.photo_card);
 const profiles = pi.links.flatMap((key) => (site.links[key] ? [{ label: linkLabel[key] ?? key, href: site.links[key] }] : []));
 const path = [...pi.career].reverse(); // oldest first
+// Years are added when known, unless the text already gives them.
+const line = (c: (typeof path)[number]) => {
+  const t = c.summary || c.role;
+  return c.years && !t.includes(c.years) ? `${t} (${c.years})` : t;
+};
 ---
-<section class="sec" id="pi" aria-labelledby="pi-title">
-  <div class="wrap pi">
+<section class:list={['sec', { tight: page }]} id="pi" aria-labelledby="pi-title">
+  <div class:list={['wrap', 'pi', { page }]}>
     <div>
       <span class="label">Principal investigator</span>
       <h2 class="h2" id="pi-title">{pi.honorific} {pi.name}</h2>
@@ -19,10 +29,15 @@ const path = [...pi.career].reverse(); // oldest first
         <Image src={card} width={card.width} alt={`Portrait of ${pi.honorific} ${pi.name}.`} />
         <p>{pi.bio}</p>
       </div>
-      {profiles.length > 0 && <div class="profiles">{profiles.map((p) => <a href={p.href}>{p.label} <span aria-hidden="true">&#8599;</span></a>)}</div>}
+      {(profiles.length > 0 || pi.cv) && (
+        <div class="profiles">
+          {profiles.map((p) => <a href={p.href}>{p.label} &#8599;</a>)}
+          {pi.cv && <a href={pi.cv}>CV (PDF) &#8599;</a>}
+        </div>
+      )}
     </div>
     <ol class="path" aria-label="Career path">
-      {path.map((c, i) => <li><span aria-hidden="true">{i + 1}</span><div><b>{c.place}</b><p>{c.summary || c.role}</p></div></li>)}
+      {path.map((c, i) => <li><span aria-hidden="true">{i + 1}</span><div><b>{c.place}</b><p>{line(c)}</p></div></li>)}
     </ol>
   </div>
 </section>
@@ -31,6 +46,7 @@ const path = [...pi.career].reverse(); // oldest first
   .pi { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: start }
   .pi-intro { display: flex; gap: 28px; align-items: flex-start; margin-top: 30px }
   .pi-intro :global(img) { width: 150px; flex: none; border-radius: 4px; aspect-ratio: 220/275; object-fit: cover }
+  .page .pi-intro :global(img) { width: 220px }
   .pi-intro p { margin: 0; color: var(--ink-2); font-size: 17.5px }
   .pi-role { font: 500 12px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 16px 0 0 }
   .profiles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px }

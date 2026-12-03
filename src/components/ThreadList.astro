@@ -1,16 +1,17 @@
 ---
 // The three research threads as ruled rows linking to their pages.
 import { getResearch } from '../lib/content';
-interface Props { headingLevel?: 2 | 3 }
-const { headingLevel = 2 } = Astro.props;
-const { threads } = await getResearch();
+interface Props { headingLevel?: 2 | 3; /** Leave out this thread (on its own page). */ exclude?: string }
+const { headingLevel = 2, exclude } = Astro.props;
+const all = (await getResearch()).threads;
+const threads = all.filter((t) => t.slug !== exclude);
 const H = `h${headingLevel}` as 'h2' | 'h3';
 ---
 <ol class="threads">
-  {threads.map((t, i) => (
+  {threads.map((t) => (
     <li>
       <a href={`/research/${t.slug}`}>
-        <span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <span class="n" aria-hidden="true">{String(all.indexOf(t) + 1).padStart(2, '0')}</span>
         <span class="label">{t.label}</span>
         <H class="q">{t.question}</H>
         <p>{t.short}</p>

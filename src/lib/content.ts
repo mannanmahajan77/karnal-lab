@@ -2,6 +2,7 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
 export type Publication = CollectionEntry<'publications'>['data'] & { id: string };
+export type Thread = CollectionEntry<'research'>['data']['threads'][number];
 export type NewsItem = CollectionEntry<'news'>['data'] & { id: string };
 
 async function one<C extends 'site' | 'people' | 'research' | 'highlight'>(c: C, id: string) {
@@ -61,6 +62,9 @@ export async function getNews(): Promise<NewsItem[]> {
   const all = await getCollection('news');
   return all.map((e) => ({ id: e.id, ...e.data })).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
+
+/** Mosaic corner and seed for each thread panel, in thread order (as in the reference). */
+export const threadMosaics = [{ corner: 'bl', seed: 3 }, { corner: 'tr', seed: 7 }, { corner: 'br', seed: 5 }];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** "2026-02-10" -> "10 Feb 2026", "2025-07" -> "Jul 2025", "2025" -> "2025". */
