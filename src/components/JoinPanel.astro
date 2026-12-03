@@ -38,16 +38,7 @@ const mailto = `mailto:${email}${site.join.mail_subject ? `?subject=${encodeURIC
   </div>
 </section>
 
-<script>
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((b) => {
-    const label = b.querySelector('span')!;
-    b.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(b.dataset.copyEmail ?? ''); b.classList.add('done'); label.textContent = 'Copied'; }
-      catch { label.textContent = 'Copy failed'; }
-      setTimeout(() => { b.classList.remove('done'); label.textContent = 'Copy address'; }, 1800);
-    });
-  });
-</script>
+<script>import '../scripts/copy-email';</script>
 
 <style>
   .join { position: relative; background: var(--lagoon); color: var(--sand); overflow: hidden }

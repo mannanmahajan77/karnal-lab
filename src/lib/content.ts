@@ -110,6 +110,9 @@ export function scholarlyLd(p: Publication) {
   };
 }
 
+export const newsTypeName: Record<NewsItem['type'], string> = { paper: 'Paper', project: 'Project', talk: 'Talk', award: 'Award', people: 'People', event: 'Event' };
+export const newsTypePlural: Record<NewsItem['type'], string> = { paper: 'Papers', project: 'Projects', talk: 'Talks', award: 'Awards', people: 'People', event: 'Events' };
+
 export async function getNews(): Promise<NewsItem[]> {
   const all = await getCollection('news');
   return all.map((e) => ({ id: e.id, ...e.data })).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));

@@ -1,10 +1,9 @@
 ---
 // News as ruled rows: date, type tag, then the item. A news item about a paper links to it.
-import { formatDate, getPublications, type NewsItem } from '../lib/content';
+import { formatDate, getPublications, newsTypeName as typeName, type NewsItem } from '../lib/content';
 interface Props { items: NewsItem[]; /** Show each item's extra text (the /news page). */ detail?: boolean }
 const { items, detail = false } = Astro.props;
 const pubs = await getPublications();
-const typeName: Record<NewsItem['type'], string> = { paper: 'Paper', project: 'Project', talk: 'Talk', award: 'Award', people: 'People', event: 'Event' };
 ---
 <ol class="news">
   {items.map((n) => {
@@ -13,7 +12,7 @@ const typeName: Record<NewsItem['type'], string> = { paper: 'Paper', project: 'P
     const at = pub ? n.title.indexOf(pub.venue) : -1;
     const href = pub?.doi ? `https://doi.org/${pub.doi}` : undefined;
     return (
-      <li class="item">
+      <li class="item" data-type={n.type}>
         <time datetime={n.date}>{formatDate(n.date)}</time>
         <span class="tag">{typeName[n.type]}</span>
         <div>
@@ -31,6 +30,7 @@ const typeName: Record<NewsItem['type'], string> = { paper: 'Paper', project: 'P
 
 <style>
   .news { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink) }
+  .item[hidden] { display: none }
   .item { display: grid; grid-template-columns: 160px 120px minmax(0, 1fr); gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--rule); align-items: baseline }
   time { font: 500 13px/1.3 var(--mono); color: var(--muted); letter-spacing: .04em }
   .tag { justify-self: start }

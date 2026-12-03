@@ -1,14 +1,63 @@
 ---
+// News, newest first, with a type filter whose choice lives in the URL (?type=).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import NewsList from '../components/NewsList.astro';
-import { getNews, getSite } from '../lib/content';
+import { getNews, getSite, newsTypeName, newsTypePlural, type NewsItem } from '../lib/content';
 const news = await getNews();
 const site = await getSite();
+const order: NewsItem['type'][] = ['paper', 'project', 'talk', 'award', 'people', 'event'];
+const types = order.flatMap((t) => {
+  const n = news.filter((x) => x.type === t).length;
+  return n ? [{ t, n, label: n === 1 ? newsTypeName[t] : newsTypePlural[t] }] : [];
+});
 ---
 <BaseLayout title="News" description={`Papers, projects and other news from the ${site.name}.`}>
   <div class="wrap">
-    <PageHead label="News" title="Lab news" />
-    <NewsList items={news} detail />
+    <PageHead label="News" title={site.home.news.heading} intro={site.home.news.intro || undefined} />
+    <div class="news-page" data-news>
+      {types.length > 1 && (
+        <div class="bar">
+          <span class="fl" id="news-type">Type</span>
+          <div class="chips" role="group" aria-labelledby="news-type">
+            <button class="filter" type="button" data-t="all" aria-pressed="true">All<span>{news.length}</span></button>
+            {types.map((x) => <button class="filter" type="button" data-t={x.t} aria-pressed="false">{x.label}<span>{x.n}</span></button>)}
+          </div>
+        </div>
+      )}
+      <NewsList items={news} detail />
+      <p class="sr" aria-live="polite" data-status></p>
+    </div>
   </div>
 </BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-news]');
+  if (root) {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.filter')];
+    const items = [...root.querySelectorAll<HTMLElement>('.item')];
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const apply = (t: string, announce: boolean) => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.t === t)));
+      let n = 0;
+      items.forEach((i) => { i.hidden = t !== 'all' && i.dataset.type !== t; if (!i.hidden) n++; });
+      if (announce) status.textContent = `${n} item${n === 1 ? '' : 's'} shown`;
+    };
+    const fromUrl = new URL(location.href).searchParams.get('type');
+    if (fromUrl && chips.some((c) => c.dataset.t === fromUrl)) apply(fromUrl, false);
+    chips.forEach((c) => c.addEventListener('click', () => {
+      const t = c.dataset.t ?? 'all';
+      apply(t, true);
+      const url = new URL(location.href);
+      t === 'all' ? url.searchParams.delete('type') : url.searchParams.set('type', t);
+      history.replaceState(null, '', url);
+    }));
+  }
+</script>
+
+<style>
+  .news-page { padding-bottom: 40px; min-height: 40vh }
+  .bar { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 12px 24px; margin: 0 0 32px }
+  .fl { font: 500 12px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted) }
+  @media (max-width: 900px) { .bar { grid-template-columns: 1fr } }
+</style>

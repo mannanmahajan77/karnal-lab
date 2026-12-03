@@ -1,45 +1,122 @@
 ---
+// Contact: email with a copy button, the department address with directions, profiles, a link to Join,
+// and an OpenStreetMap embed (no API key, no tracking cookies) on a mosaic panel.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
 import { getPeople, getSite, linkLabel } from '../lib/content';
 const site = await getSite();
-const people = await getPeople();
-const profiles = people.pi.links.flatMap((key) => (site.links[key] ? [{ label: linkLabel[key] ?? key, href: site.links[key] }] : []));
-const mapHref = site.contact.map_query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.contact.map_query)}` : '';
+const { pi } = await getPeople();
+const c = site.contact;
+const profiles = pi.links.flatMap((key) => (site.links[key] ? [{ label: linkLabel[key] ?? key, href: site.links[key] }] : []));
+const directions = c.map_query ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.map_query)}` : '';
+const map = c.map;
+const embed = map
+  ? `https://www.openstreetmap.org/export/embed.html?bbox=${[map.lon - 0.012, map.lat - 0.008, map.lon + 0.012, map.lat + 0.008].map((n) => n.toFixed(4)).join('%2C')}&layer=mapnik&marker=${map.lat}%2C${map.lon}`
+  : '';
+const bigMap = map ? `https://www.openstreetmap.org/?mlat=${map.lat}&mlon=${map.lon}#map=16/${map.lat}/${map.lon}` : '';
 ---
-<BaseLayout title="Contact" description={`How to reach the ${site.name} at ${site.institute_short}.`}>
+<BaseLayout title="Contact" description={`How to reach the ${site.name}: email, address and map, ${site.department}, ${site.institute_short}.`}>
   <div class="wrap">
-    <PageHead label="Contact" title="Get in touch" />
-    <div class="grid">
-      <section aria-labelledby="c-email">
-        <h2 id="c-email">Email</h2>
-        <p><a class="big" href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>
-      </section>
-      <section aria-labelledby="c-visit">
-        <h2 id="c-visit">Visit</h2>
-        <address>{site.contact.address.map((l, i) => (<>{l}{i < site.contact.address.length - 1 && <br />}</>))}</address>
-        {site.contact.office && <p>Office: {site.contact.office}</p>}
-        {site.contact.lab && <p>Lab: {site.contact.lab}</p>}
-        {mapHref && <p><a class="link" href={mapHref}>Open in Google Maps &#8599;</a></p>}
-      </section>
-      {profiles.length > 0 && (
-        <section aria-labelledby="c-prof">
-          <h2 id="c-prof">Profiles</h2>
-          <ul>{profiles.map((p) => <li><a class="link" href={p.href}>{p.label} &#8599;</a></li>)}</ul>
-        </section>
-      )}
-    </div>
-    <p class="join">Students interested in projects or a PhD: see <a class="link" href="/join">how to join the lab</a>.</p>
+    <PageHead label="Contact" title="Get in touch" intro={`We are in the ${site.department} at ${site.institute_short}.`} />
   </div>
+  <section class="sec tight last" aria-label="Contact details">
+    <div class:list={['wrap', 'grid', { 'no-map': !embed }]}>
+      <div class="block email">
+        <h2 class="k">Email</h2>
+        <a class="big" href={`mailto:${c.email}`}>{c.email}</a>
+        <button class="mini" type="button" data-copy-email={c.email}>
+          <Icon name="copy" class="i i-copy" width={15} height={15} />
+          <Icon name="check" class="i i-done" width={15} height={15} />
+          <span>Copy address</span>
+        </button>
+      </div>
+
+      <div class="block visit">
+        <h2 class="k">Visit</h2>
+        <address>{c.address.map((l, i) => (<>{l}{i < c.address.length - 1 && <br />}</>))}</address>
+        {(c.office || c.lab) && (
+          <dl class="rooms">
+            {c.office && <><dt>Office</dt><dd>{c.office}</dd></>}
+            {c.lab && <><dt>Lab</dt><dd>{c.lab}</dd></>}
+          </dl>
+        )}
+        {directions && <a class="link" href={directions}>Directions in Google Maps &#8599;</a>}
+      </div>
+
+      {embed && (
+        <div class="map on-lagoon">
+          <div class="map-mosaic" data-mosaic="tr" data-seed="11"></div>
+          <figure class="map-card">
+            <figcaption class="map-head"><span>{site.institute_short} campus</span><span>OpenStreetMap</span></figcaption>
+            <iframe src={embed} title={`Map of the ${site.institute} campus`} loading="lazy" referrerpolicy="no-referrer"></iframe>
+            <a class="map-foot" href={bigMap}>View a larger map &#8599;</a>
+          </figure>
+        </div>
+      )}
+
+      {profiles.length > 0 && (
+        <div class="block profiles">
+          <h2 class="k">Profiles</h2>
+          <ul>{profiles.map((p) => <li><a class="link" href={p.href}>{p.label} &#8599;</a></li>)}</ul>
+        </div>
+      )}
+
+      <a class="join-card" href={site.nav_cta.href}>
+        <span class="label">Students</span>
+        <span class="jc-title">{site.join.card_title || site.nav_cta.label}</span>
+        {site.join.intro && <span class="jc-text">{site.join.intro}</span>}
+        <span class="jc-go">{site.join.card_link || site.nav_cta.label} &#8594;</span>
+      </a>
+    </div>
+  </section>
 </BaseLayout>
 
+<script>import '../scripts/copy-email';</script>
+
 <style>
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; border-top: 1px solid var(--ink); padding-top: 32px }
-  h2 { margin: 0 0 14px; font: 500 11.5px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
-  .big { font: 400 clamp(22px, 2.2vw, 28px)/1.2 var(--serif); text-decoration-color: var(--ember); text-underline-offset: 5px }
-  address { font-style: normal; line-height: 1.65; color: var(--ink-2) }
-  p { margin: 14px 0 0 }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; justify-items: start }
-  .join { margin: 64px 0 0; padding-top: 24px; border-top: 1px solid var(--rule); color: var(--ink-2) }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr } }
+  .last { padding-bottom: 40px }
+  .grid {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 64px;
+    grid-template-areas: 'email map' 'visit map' 'profiles map' 'join map' '. map'; grid-template-rows: auto auto auto auto 1fr;
+  }
+  .grid.no-map { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'email' 'visit' 'profiles' 'join' }
+  .email { grid-area: email } .visit { grid-area: visit } .profiles { grid-area: profiles } .map { grid-area: map } .join-card { grid-area: join }
+  .block { padding: 26px 0 30px; border-top: 1px solid var(--rule) }
+  .email { border-top-color: var(--ink) }
+  .k { margin: 0 0 14px; font: 500 12px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted) }
+  .big { display: block; width: fit-content; font: 400 clamp(28px, 3vw, 40px)/1.15 var(--serif); letter-spacing: -.015em; text-decoration: underline; text-decoration-color: var(--ember); text-decoration-thickness: 1px; text-underline-offset: 7px; overflow-wrap: anywhere }
+  .big:hover { color: var(--ember-text) }
+  .mini { margin-top: 18px; height: 38px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); font: 600 13.5px/1 var(--sans); color: var(--ink); display: inline-flex; align-items: center; gap: 8px; cursor: pointer }
+  .mini:hover { border-color: var(--ink) }
+  .mini :global(svg) { stroke: var(--lagoon) }
+  .mini :global(.i-done) { display: none }
+  .mini:global(.done) :global(.i-copy) { display: none }
+  .mini:global(.done) :global(.i-done) { display: block; stroke: var(--ember) }
+  address { font-style: normal; font-size: 17px; line-height: 1.65; color: var(--ink-2); margin-bottom: 18px }
+  .rooms { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0 0 18px; font-size: 15.5px }
+  .rooms dt { font: 500 12px/1.9 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+  .rooms dd { margin: 0; color: var(--ink-2) }
+  .profiles ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 28px }
+
+  .join-card { display: grid; gap: 10px; margin-top: 8px; padding: 26px 26px 24px; background: var(--sand); border-radius: 6px; text-decoration: none; color: var(--ink); transition: transform .2s }
+  .join-card:hover { transform: translateY(-3px) }
+  .jc-title { font: 400 26px/1.15 var(--serif); letter-spacing: -.01em }
+  .jc-text { font-size: 15.5px; color: var(--ink-2) }
+  .jc-go { justify-self: start; margin-top: 6px; font: 600 15px/1.2 var(--sans); border-bottom: 1px solid var(--ember); padding-bottom: 3px }
+
+  .map { position: relative; align-self: start; background: var(--lagoon); border-radius: 6px; overflow: hidden; padding: clamp(20px, 3vw, 40px) }
+  .map-mosaic { position: absolute; inset: 0 }
+  .map-card { position: relative; margin: 0; background: var(--sand); border-radius: 6px; padding: 0 16px 14px; box-shadow: var(--shadow-float) }
+  .map-head { display: flex; justify-content: space-between; gap: 12px; padding: 14px 4px 12px; font: 500 11.5px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ink) }
+  .map-head span + span { color: var(--muted) }
+  iframe { display: block; width: 100%; height: clamp(320px, 38vw, 480px); border: 1px solid var(--sand-2); border-radius: 4px; background: var(--paper-2) }
+  .map-foot { display: inline-block; margin: 12px 4px 0; font: 600 14px/1.2 var(--sans); color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ember); padding-bottom: 2px }
+  .map-foot:hover { color: var(--ember-text) }
+  .map-card :focus-visible { outline-color: var(--ember) }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'email' 'visit' 'map' 'profiles' 'join'; grid-template-rows: none }
+    .map { margin: 0 0 32px }
+  }
 </style>

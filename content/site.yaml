@@ -28,6 +28,11 @@ contact:
     - Indore, Madhya Pradesh 453552
     - India
   map_query: Indian Institute of Technology Indore, Simrol
+  # Map pin for /contact: the IIT Indore campus centre from OpenStreetMap (way 659577709), looked up 3 Dec 2026.
+  # CONFIRM: move the pin to the Chemical Engineering building if she wants it there.
+  map:
+    lat: 22.5269
+    lon: 75.9262
 
 links:
   google_scholar: https://scholar.google.com/citations?user=csVZYykAAAAJ&hl=en
@@ -81,6 +86,11 @@ join:
     Email Prof. Karnal your CV, your transcript and a short note on which
     research thread interests you and why.
   mail_subject: Joining the Soft Materials and Interfaces Lab
+  # What to send, as a checklist on /join. The same three things as how_to_apply. CONFIRM
+  send:
+    - Your CV
+    - Your transcript
+    - A short note on which research thread interests you and why
 
 # Home page section copy not covered by the other files.
 # {count} and {first_year} are filled from publications.yaml.

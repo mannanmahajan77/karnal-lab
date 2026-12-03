@@ -230,13 +230,6 @@ const uid = full ? 'pl' : 'pl-home';
 <style>
   .all-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin: 0 0 24px }
   .all-head :is(h2, h3) { margin: 0; font: 400 32px/1.1 var(--serif); letter-spacing: -.015em }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px }
-  .filter { height: 40px; padding: 0 15px; border: 1px solid var(--rule); background: transparent; border-radius: 999px; font: 500 14px/1 var(--sans); color: var(--ink-2); cursor: pointer; transition: background .15s, color .15s, border-color .15s }
-  .filter:hover { border-color: var(--ink) }
-  .filter span { display: inline-block; min-width: 2ch; font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); margin-left: 6px; text-align: left }
-  .filter[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
-  .filter[aria-pressed='true'] span { color: var(--film) }
-  .filter:global(.zero):not([aria-pressed='true']) { color: var(--muted); border-style: dashed }
 
   /* /publications tools: labels in the same 140 px gutter as the years. */
   .tools { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 18px 0; align-items: center; margin: 0 0 40px }

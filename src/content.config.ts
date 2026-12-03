@@ -42,6 +42,7 @@ const site = defineCollection({
       lab: text,
       address: z.array(z.string()),
       map_query: text,
+      map: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).optional(),
     }),
     links: z.record(z.string(), url),
     nav: z.array(z.object({ label: z.string(), href: z.string(), anchor: z.string() })),
@@ -54,6 +55,7 @@ const site = defineCollection({
       positions: z.array(z.object({ title: z.string(), heading: z.string(), text: z.string() })),
       how_to_apply: text,
       mail_subject: text,
+      send: z.array(z.string()).default([]),
     }),
     home: z.object({
       research: z.object({ heading: z.string(), intro: text }),

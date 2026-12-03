@@ -1,19 +1,38 @@
 ---
+// Not found: one line, the way home and the main pages, beside a small mosaic panel.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSite } from '../lib/content';
+const site = await getSite();
+const links = site.nav.filter((n) => !n.href.includes('#'));
 ---
 <BaseLayout title="Page not found" noindex>
-  <div class="wrap nf">
-    <span class="label">404</span>
-    <h1 class="h2">This page has come unstuck.</h1>
-    <p class="intro">The address may be old or mistyped.</p>
-    <div class="acts">
-      <a class="btn solid" href="/">Go to the home page</a>
-      <a class="btn ghost" href="/research">Research</a>
-      <a class="btn ghost" href="/publications">Publications</a>
+  <section class="sec nf-sec">
+    <div class="wrap nf">
+      <div>
+        <span class="label">Error 404</span>
+        <h1 class="h2">This page has come unstuck.</h1>
+        <p class="intro">The address may be old or mistyped. Try the home page or one of these.</p>
+        <a class="btn solid home" href="/">Go to the home page</a>
+        <ul class="more">{links.map((n) => <li><a class="link" href={n.href}>{n.label} &#8594;</a></li>)}</ul>
+      </div>
+      <div class="panel" aria-hidden="true">
+        <div class="panel-mosaic" data-mosaic="br" data-seed="404"></div>
+        <span class="code">404</span>
+      </div>
     </div>
-  </div>
+  </section>
 </BaseLayout>
+
 <style>
-  .nf { padding-top: 96px; padding-bottom: 72px }
-  .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px }
+  .nf-sec { padding-top: 72px; padding-bottom: 40px }
+  .nf { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center }
+  .home { margin-top: 36px }
+  .more { list-style: none; margin: 36px 0 0; padding: 24px 0 0; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 14px 28px }
+  .panel { position: relative; aspect-ratio: 5 / 4; background: var(--lagoon); border-radius: 6px; overflow: hidden; display: grid; place-items: center }
+  .panel-mosaic { position: absolute; inset: 0 }
+  .code { position: relative; font: 400 clamp(80px, 11vw, 160px)/1 var(--serif); letter-spacing: -.04em; color: var(--sand) }
+  @media (max-width: 900px) {
+    .nf { grid-template-columns: 1fr; gap: 40px }
+    .panel { aspect-ratio: 16 / 9 }
+  }
 </style>
