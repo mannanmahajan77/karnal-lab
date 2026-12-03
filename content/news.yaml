@@ -1,0 +1,21 @@
+# News, newest first. date: YYYY-MM-DD, YYYY-MM or YYYY (show only the precision given).
+# type: paper | project | talk | award | people | event
+
+- date: "2026-02-10"
+  type: paper
+  title: New paper in Langmuir on frictional sliding of pillar arrays
+  text: >-
+    A layer-based model for frictional sliding of pillar arrays, with Jasreen
+    Kaur, Xuemei Xiao, Chung-Yuen Hui and Anand Jagota.
+  publication: kaur-2026-langmuir
+  note: Date is the online publication date on OpenAlex. CONFIRM she wants it as news.
+
+- date: "2025-07-16"
+  type: project
+  title: Harsh Gorade finished his summer project
+  text: Conceptual design of a peeling apparatus using CAD tools. # CONFIRM the missing word in the original title
+
+- date: "2025"
+  type: project
+  title: Kushan Gelani finished his summer project
+  text: Exploratory study of viscous fingering in Hele-Shaw flow using ANSYS. # CONFIRM the date

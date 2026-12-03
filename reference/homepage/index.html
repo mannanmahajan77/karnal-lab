@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karnal Lab, IIT Indore</title>
+<meta name="description" content="The Soft Materials and Interfaces Lab at IIT Indore studies how soft polymers stick, slide and come apart, and designs adhesives and plastics that can be reused and recycled.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3CclipPath id='c'%3E%3Crect width='32' height='21.4'/%3E%3C/clipPath%3E%3Ccircle cx='16' cy='13.2' r='10' fill='%23C4432F' clip-path='url(%23c)'/%3E%3Crect x='3' y='22.9' width='26' height='2.6' rx='1.3' fill='%2315232B'/%3E%3C/svg%3E">
+<style>
+/*
+  VOICE: calm, editorial and exact, like a good lab's annual report.
+  IDEA: a soft-matter lab notebook: real micrographs, measured lines, specimen cards on deep "lagoon" panels.
+  PICTURE: her portrait up front, real fingering micrographs from her PRL paper, a diagram per research thread that runs.
+  COLOUR + TYPE: warm paper, slate ink, lagoon panels with a data mosaic, one ember accent; Newsreader, Inter, IBM Plex Mono.
+  LAYOUT: one long homepage, 1240 max, hero 7/5, alternating research rows, ruled lists, full-bleed join panel.
+*/
+@font-face{font-family:"Newsreader";src:url(assets/fonts/newsreader-latin-standard-normal.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(assets/fonts/newsreader-latin-standard-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-standard-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+
+:root{
+  color-scheme:light;
+  --paper:#F6F3EE; --paper-2:#EFE9E0; --card:#FFFFFF;
+  --ink:#15232B; --ink-2:#2E3D45; --muted:#626E75; --rule:#E2DBD0;
+  --lagoon:#163A43; --lagoon-2:#21505B; --lagoon-text:#B9C9C9;
+  --sand:#F4E8D6; --sand-2:#EADBC3; --film:#E6C7A1; --copper:#C08552;
+  --ember:#C4432F; --ember-text:#B83A27;
+  --serif:"Newsreader", Georgia, "Times New Roman", serif;
+  --sans:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --wrap:1240px; --gut:clamp(20px,5vw,64px);
+}
+:root[data-theme=dark]{color-scheme:light}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px;border-radius:3px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Shared type */
+.label{display:inline-flex;align-items:center;gap:10px;font:500 12px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ember-text)}
+.label::before{content:"";width:7px;height:7px;background:currentColor;flex:none}
+.label.quiet{color:var(--muted)}
+.label.on-dark{color:var(--sand)}
+.h2{font:400 clamp(36px,4.3vw,60px)/1.03 var(--serif);letter-spacing:-.022em;margin:20px 0 0;text-wrap:balance}
+.intro{font-size:19px;line-height:1.6;color:var(--ink-2);max-width:36em;margin:22px 0 0}
+.link{display:inline-flex;align-items:center;gap:8px;font:600 15px/1.2 var(--sans);text-decoration:none;color:var(--ink);border-bottom:1px solid var(--ember);padding-bottom:3px}
+.link:hover{color:var(--ember-text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 24px;border-radius:4px;font:600 15px/1 var(--sans);text-decoration:none;border:1px solid var(--ink);transition:background .2s,color .2s}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:#0B151B}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.sec{padding:120px 0}
+.sec-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:end;margin-bottom:56px}
+.sec-head .intro{margin:0}
+
+/* Top bar and header */
+.topbar{background:var(--lagoon);color:var(--sand);font-size:14px}
+.topbar .wrap{display:flex;align-items:center;justify-content:center;gap:14px;min-height:42px;padding-block:8px;text-align:center;flex-wrap:wrap}
+.topbar a{color:var(--sand);font-weight:600;text-underline-offset:3px}
+.topbar .label{color:var(--film)}
+.tb-short{display:none}
+.head{position:sticky;top:0;z-index:40;background:rgba(246,243,238,.88);backdrop-filter:saturate(1.3) blur(14px);-webkit-backdrop-filter:saturate(1.3) blur(14px);border-bottom:1px solid transparent;transition:border-color .25s}
+.head.scrolled{border-bottom-color:var(--rule)}
+.head .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex:none}
+.brand svg{width:34px;height:34px}
+.brand-name{font:500 23px/1 var(--serif);letter-spacing:-.01em}
+.brand-sub{font:500 11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding-left:12px;border-left:1px solid var(--rule)}
+.nav{display:flex;align-items:center;gap:30px}
+.nav a{font-size:15px;text-decoration:none;color:var(--ink-2)}
+.nav a:hover{color:var(--ink)}
+.nav .btn{height:44px;padding:0 18px;color:var(--paper);white-space:nowrap}
+.menu-btn{display:none;background:none;border:1px solid var(--rule);border-radius:4px;height:44px;padding:0 16px;font-weight:600;font-size:15px}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;align-items:center;padding:64px 0 72px}
+.kicker{display:flex;flex-direction:column;gap:8px}
+.kicker small{font:400 14px/1.4 var(--sans);color:var(--muted)}
+.h1{font:400 clamp(52px,6.4vw,94px)/.98 var(--serif);letter-spacing:-.03em;margin:26px 0 28px;text-wrap:balance}
+.u{position:relative;white-space:nowrap;display:inline-block}
+.u svg{position:absolute;left:-1%;width:102%;bottom:.01em;height:.2em;overflow:visible;pointer-events:none}
+.u path{fill:none;stroke:var(--ember);stroke-width:4.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hero-lede{font-size:clamp(18px,1.5vw,20px);line-height:1.6;color:var(--ink-2);max-width:31em;margin:0 0 38px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px}
+.hero-vis{position:relative;padding:28px 0 56px 0}
+.backdrop{position:absolute;top:0;bottom:0;left:22%;right:calc(-1 * var(--gut));background:var(--lagoon);border-radius:6px 0 0 6px;overflow:hidden}
+.portrait{position:relative;z-index:1;width:84%;margin:0;background:var(--card);padding:6px 12px 12px;border-radius:6px;box-shadow:0 40px 80px -40px rgba(10,30,36,.55)}
+.portrait img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px}
+.portrait figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 4px 12px}
+.portrait figcaption b{font:500 20px/1.2 var(--serif)}
+.portrait figcaption span{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right}
+.recruit{position:absolute;z-index:2;right:0;bottom:8px;width:min(270px,62%);background:var(--sand);border-radius:6px;padding:18px 20px 18px;box-shadow:0 24px 50px -24px rgba(10,30,36,.6)}
+.recruit b{display:block;font:400 22px/1.15 var(--serif);margin:10px 0 12px}
+.recruit a{font:600 14px/1 var(--sans);color:var(--ink);text-underline-offset:4px}
+
+.creds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.cred{padding:26px 26px 24px;border-left:1px solid var(--rule)}
+.cred:first-child{border-left:0;padding-left:0}
+.cred b{display:block;font:400 clamp(22px,2vw,28px)/1.15 var(--serif);letter-spacing:-.015em;white-space:nowrap}
+.cred span{display:block;margin-top:10px;font:500 11.5px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.journals{display:flex;align-items:center;gap:28px;padding:26px 0;border-bottom:1px solid var(--rule)}
+.journals .label{flex:none}
+.mq-wrap{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.mq{display:flex;width:max-content;animation:mq 60s linear infinite}
+.mq:hover{animation-play-state:paused}
+.mq span{display:inline-flex;align-items:center;gap:30px;padding-right:30px;font:italic 400 27px/1.2 var(--serif);white-space:nowrap;color:var(--ink-2)}
+.mq span::after{content:"";width:6px;height:6px;background:var(--ember);flex:none}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* Mosaic canvases */
+canvas.mosaic{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* Approach */
+.approach{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center}
+.wheel{width:100%;height:auto;overflow:visible}
+.wheel .orbit{fill:none;stroke:var(--rule);stroke-width:1.5;stroke-dasharray:1200;stroke-dashoffset:1200;transition:stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1)}
+.wheel .spoke{stroke:var(--ink);stroke-width:1;stroke-dasharray:4 5;opacity:0;transition:opacity .6s ease}
+.wheel .node{opacity:0;transform:scale(.6);transform-box:fill-box;transform-origin:center;transition:opacity .5s ease,transform .7s cubic-bezier(.2,.9,.3,1.3)}
+.wheel .node .dot{fill:var(--card);stroke:var(--ink);stroke-width:1.2}
+.wheel .ic{overflow:visible;color:var(--lagoon)}
+.wheel .ic path,.wheel .ic rect{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wheel .ic circle{fill:currentColor;stroke:currentColor;stroke-width:1}
+.wheel .core-ic{color:var(--ember)}
+.wheel .core-ic path{stroke-width:1.5}
+.wheel .core{fill:var(--sand);stroke:var(--ember);stroke-width:1.5}
+.wheel text{font-family:var(--sans);fill:var(--ink)}
+.wheel .lab{font-size:17px;font-weight:600}
+.wheel .core-t{font-family:var(--serif);font-size:27px;font-weight:400}
+.wheel .core-s{font-family:var(--mono);font-size:11px;letter-spacing:.09em;fill:var(--ember-text)}
+.wheel.in .orbit{stroke-dashoffset:0}
+.wheel.in .spoke{opacity:.5}
+.wheel.in .node{opacity:1;transform:none}
+.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:64px;border-top:1px solid var(--rule)}
+.tool{padding:22px 22px 4px 0}
+.tool + .tool{padding-left:22px;border-left:1px solid var(--rule)}
+.tool b{display:block;font:500 15px/1.3 var(--sans);margin-bottom:6px}
+.tool p{margin:0;font-size:14.5px;line-height:1.55;color:var(--muted)}
+
+/* Research threads */
+.thread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center;padding:56px 0;border-top:1px solid var(--rule)}
+.thread:last-child{border-bottom:1px solid var(--rule)}
+.thread.flip .t-vis{order:2}
+.t-vis{position:relative;background:var(--lagoon);border-radius:6px;overflow:hidden;padding:clamp(22px,4.4%,40px);min-height:380px;display:flex;align-items:center}
+.t-card{position:relative;z-index:1;width:100%;background:var(--sand);border-radius:6px;padding:16px 16px 10px;box-shadow:0 34px 70px -34px rgba(0,0,0,.7)}
+.t-card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 4px 10px;border-bottom:1px solid var(--sand-2);font:500 11px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--lagoon)}
+.t-card-top i{font-style:normal;color:var(--muted)}
+.dia{display:block;width:100%;height:auto;overflow:visible}
+.dia text{font-family:var(--sans);fill:var(--ink)}
+.dia .cap{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;fill:var(--lagoon);text-anchor:middle}
+.dia .chip rect{fill:var(--card);stroke:var(--ink);stroke-width:1}
+.dia .chip text{font-size:13px;font-weight:600;text-anchor:middle}
+.dia .frame{fill:var(--card);stroke:var(--ink);stroke-width:1}
+.dia .flow{fill:none;stroke:var(--ink);stroke-width:1.3}
+.dia .well{fill:var(--paper-2);transition:fill .35s ease}
+.dia .well.on{fill:var(--copper)}
+.dia .well.done{fill:var(--sand-2)}
+.dia .bar{fill:var(--lagoon);transform-box:fill-box;transform-origin:bottom;transform:scaleY(.06);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.dia .bar.best{fill:var(--ember)}
+.dia.grown .bar{transform:none}
+.dia .edge{stroke:var(--muted);stroke-width:.9;opacity:.35;transition:opacity .4s}
+.dia.think .edge{opacity:.85}
+.dia .neuron{fill:var(--card);stroke:var(--ink);stroke-width:1.2}
+.dia.think .neuron.out{fill:var(--ember);stroke:var(--ember)}
+.t-copy .label{margin-bottom:18px}
+.t-copy h3{font:400 clamp(30px,3vw,42px)/1.08 var(--serif);letter-spacing:-.018em;margin:0 0 20px;text-wrap:balance}
+.t-copy p{margin:0 0 22px;color:var(--ink-2);font-size:17.5px;max-width:31em}
+.t-meta{display:flex;flex-direction:column;gap:14px;padding-top:18px;border-top:1px solid var(--rule);max-width:31em}
+.t-meta span{font:500 11.5px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* Recycling animation */
+.rec .blade{animation:cut 3.2s cubic-bezier(.6,0,.3,1) infinite paused}
+.rec .crack{opacity:0;animation:crack 3.2s ease infinite paused}
+.rec .piece-l{animation:slideR 3.2s cubic-bezier(.5,0,.3,1) infinite paused}
+.rec .piece-r{animation:slideL 3.2s cubic-bezier(.5,0,.3,1) infinite paused}
+.play .rec .blade,.play .rec .crack,.play .rec .piece-l,.play .rec .piece-r{animation-play-state:running}
+@keyframes cut{0%,12%{transform:translateY(0)}45%,58%{transform:translateY(46px)}88%,100%{transform:translateY(0)}}
+@keyframes crack{0%,40%{opacity:0}48%,62%{opacity:1}80%,100%{opacity:0}}
+@keyframes slideR{0%,50%{transform:translateX(0)}78%,100%{transform:translateX(5px)}}
+@keyframes slideL{0%,50%{transform:translateX(0)}78%,100%{transform:translateX(-5px)}}
+
+/* Highlight */
+.highlight{background:var(--card);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.hl{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}
+.hl-copy p{color:var(--ink-2);font-size:17.5px;margin:0 0 18px;max-width:30em}
+.hl-copy .h2{margin-bottom:26px}
+.hl-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.player{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.pl-frames{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pl-panel{margin:0}
+.pl-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font:500 11.5px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.pl-top b{font-weight:500}
+.pl-top.rigid b{color:#4E4FD6}
+.pl-top.soft b{color:var(--ember-text)}
+.pl-top output{color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.02em;text-transform:none}
+.pl-stage{position:relative;aspect-ratio:366/356;background:#222;border-radius:4px;overflow:hidden}
+.pl-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+.pl-stage img.on{opacity:1}
+.pl-panel figcaption{margin-top:10px;font-size:14px;line-height:1.45;color:var(--muted)}
+.pl-bar{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--rule)}
+.pl-play{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:var(--ink);color:var(--paper);display:grid;place-items:center;cursor:pointer}
+.pl-play svg{width:14px;height:14px;fill:currentColor}
+.pl-steps{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.pl-step{position:relative;height:44px;border:1px solid var(--rule);background:var(--card);border-radius:4px;cursor:pointer;font:500 13px/1 var(--mono);color:var(--muted);overflow:hidden}
+.pl-step::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--ember)}
+.pl-step.on{border-color:var(--ink);color:var(--ink)}
+.pl-step.on::after{width:100%}
+.pl-note{margin:14px 2px 0;font-size:13px;line-height:1.5;color:var(--muted)}
+
+/* Publications */
+.papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.paper{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:6px;overflow:hidden;text-decoration:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,opacity .6s}
+.paper:hover{transform:translateY(-3px);box-shadow:0 26px 50px -34px rgba(10,30,36,.4)}
+.p-head{position:relative;aspect-ratio:16/10;background:var(--lagoon);overflow:hidden}
+.p-head img{width:100%;height:100%;object-fit:cover}
+.p-head svg{position:absolute;inset:0;width:100%;height:100%}
+.p-chip{position:absolute;left:14px;bottom:14px;z-index:2;background:var(--sand);color:var(--lagoon);border-radius:3px;padding:6px 9px;font:500 10.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.p-body{display:flex;flex-direction:column;gap:14px;padding:22px 22px 20px;flex:1}
+.p-body .label{font-size:11px}
+.p-body h3{margin:0;font:400 23px/1.18 var(--serif);letter-spacing:-.01em}
+.p-authors{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+.p-authors b{color:var(--ink);font-weight:600}
+.p-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--rule);font:500 12px/1 var(--mono);color:var(--muted)}
+.p-foot span:last-child{color:var(--ink);font-family:var(--sans);font-weight:600;font-size:14px}
+.p-head.plate{aspect-ratio:2/1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:14px}
+.p-head.plate.one{grid-template-columns:minmax(0,1fr)}
+.plate figure{position:relative;margin:0;min-height:0;border-radius:3px;overflow:hidden;background:#0F2A31}
+.plate img{display:block;width:100%;height:100%;object-fit:cover}
+.plate figcaption{position:absolute;left:8px;bottom:8px;background:var(--sand);color:var(--lagoon);border-radius:3px;padding:6px 8px;font:500 10px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.fig-credit{margin:16px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+
+.all-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin:88px 0 24px}
+.all-head h3{margin:0;font:400 32px/1.1 var(--serif);letter-spacing:-.015em}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filter{height:40px;padding:0 15px;border:1px solid var(--rule);background:transparent;border-radius:999px;font:500 14px/1 var(--sans);color:var(--ink-2);cursor:pointer}
+.filter span{font:500 12px/1 var(--mono);color:var(--muted);margin-left:6px}
+.filter[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.filter[aria-pressed=true] span{color:var(--film)}
+.ylist{border-top:1px solid var(--ink)}
+.yg{display:grid;grid-template-columns:140px minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.yg > h4{margin:0;padding:24px 0;font:400 30px/1 var(--serif);color:var(--muted);position:sticky;top:96px;align-self:start}
+.pub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;padding:24px 0;border-top:1px solid var(--rule);animation:rise .45s ease both}
+.yg .pub:first-of-type{border-top:0}
+.pub h5{margin:0;font:400 21px/1.28 var(--serif);letter-spacing:-.005em}
+.pub h5 a{text-decoration:none}
+.pub h5 a:hover{text-decoration:underline;text-decoration-color:var(--ember);text-underline-offset:4px}
+.pub .au{margin:6px 0 0;font-size:14.5px;color:var(--muted)}
+.pub .au b{color:var(--ink);font-weight:600}
+.pub .ve{margin:4px 0 0;font-size:14.5px;color:var(--ink-2)}
+.pub .ve i{font-family:var(--serif);font-size:16px}
+.pub-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.tag{font:500 11px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:6px 8px}
+.pub-acts{display:flex;gap:8px}
+.mini{height:34px;padding:0 12px;border:1px solid var(--rule);border-radius:4px;background:var(--card);font:600 13px/1 var(--sans);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.mini:hover{border-color:var(--ink)}
+.cofirst{margin:18px 0 0;font-size:13px;color:var(--muted)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* PI */
+.pi{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px;align-items:start}
+.pi-intro{display:flex;gap:28px;align-items:flex-start;margin-top:30px}
+.pi-intro img{width:150px;flex:none;border-radius:4px;aspect-ratio:220/275;object-fit:cover}
+.pi-intro p{margin:0;color:var(--ink-2);font-size:17.5px}
+.pi-role{font:500 12px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:16px 0 0}
+.profiles{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.profiles a{height:42px;padding:0 16px;border:1px solid var(--rule);border-radius:999px;background:var(--card);display:inline-flex;align-items:center;font:600 14px/1 var(--sans);text-decoration:none}
+.profiles a:hover{border-color:var(--ink)}
+.path{position:relative;margin:0;padding:28px 28px 8px;list-style:none;background:var(--sand);border-radius:6px}
+.path::before{content:"";position:absolute;left:47px;top:44px;bottom:52px;width:1px;background:var(--sand-2)}
+.path li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;padding-bottom:26px}
+.path li span{position:relative;z-index:1;width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--lagoon);display:grid;place-items:center;font:500 13px/1 var(--mono);color:var(--lagoon)}
+.path li:last-child span{background:var(--ember);border-color:var(--ember);color:#fff}
+.path b{display:block;font:400 21px/1.2 var(--serif);margin-top:2px}
+.path p{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+
+/* People */
+.group{position:relative;margin:0 0 40px}
+.group img{width:100%;aspect-ratio:1280/640;object-fit:cover;object-position:50% 45%;border-radius:6px}
+.group figcaption{margin-top:12px;font:500 11.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.people{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+.person{margin:0}
+.ph{position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:var(--lagoon)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .mono{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font:400 64px/1 var(--serif);color:var(--sand);letter-spacing:-.02em}
+.person h3{margin:16px 0 4px;font:400 23px/1.15 var(--serif)}
+.person .role{font:500 11.5px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ember-text)}
+.person p{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.alumni{margin-top:64px;border-top:1px solid var(--ink)}
+.alumni h3{margin:22px 0 4px;font:500 12px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.alumni ul{list-style:none;margin:0;padding:0}
+.alumni li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,6fr);gap:24px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--rule)}
+.alumni b{font:400 23px/1.2 var(--serif)}
+.alumni .role{font:500 11.5px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ember-text)}
+.alumni p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-2)}
+.join-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:var(--lagoon);color:var(--sand);text-decoration:none;padding:22px}
+.join-card > *{position:relative;z-index:1}
+.join-card b{font:400 27px/1.1 var(--serif);display:block;margin:10px 0 14px}
+.join-card span.go{font:600 14px/1 var(--sans);border-bottom:1px solid var(--film);align-self:flex-start;padding-bottom:3px}
+
+/* News */
+.news{border-top:1px solid var(--ink)}
+.item{display:grid;grid-template-columns:160px 120px minmax(0,1fr);gap:24px;padding:28px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.item time{font:500 13px/1.3 var(--mono);color:var(--muted);letter-spacing:.04em}
+.item .tag{justify-self:start}
+.item p{margin:0;font:400 22px/1.35 var(--serif);letter-spacing:-.005em}
+.item p a{text-decoration-color:var(--ember);text-underline-offset:4px}
+
+/* Join */
+.join{position:relative;background:var(--lagoon);color:var(--sand);overflow:hidden}
+.join .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:64px;padding-top:120px;padding-bottom:120px}
+.join .h2{color:#FFF}
+.join .intro{color:var(--lagoon-text)}
+.positions{display:grid;gap:16px;align-content:center}
+.pos{background:var(--sand);color:var(--ink);border-radius:6px;padding:26px 26px 24px}
+.pos-k{display:block;font:500 11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ember-text);margin-bottom:12px}
+.pos h3{margin:0 0 8px;font:400 25px/1.15 var(--serif)}
+.pos p{margin:0;font-size:15.5px;color:var(--ink-2)}
+.join-apply{margin-top:40px;padding-top:28px;border-top:1px solid rgba(185,201,201,.28);max-width:34em}
+.join-apply h3{margin:0 0 10px;font:400 25px/1.15 var(--serif);color:#FFF}
+.join-apply p{margin:0 0 22px;font-size:16.5px;line-height:1.6;color:var(--lagoon-text)}
+.mail-row{display:flex;flex-wrap:wrap;gap:12px}
+.btn .i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn.sand{background:var(--sand);color:var(--ink);border-color:var(--sand)}
+.btn.sand:hover{background:#FFF;border-color:#FFF}
+.btn.line{background:transparent;color:var(--sand);border-color:rgba(244,232,214,.42);cursor:pointer}
+.btn.line:hover{border-color:var(--sand)}
+.btn .i-done{display:none}
+.btn.done .i-copy{display:none}
+.btn.done .i-done{display:block;color:var(--film)}
+.join-mosaic{position:absolute;top:0;bottom:0;right:0;width:47%}
+
+/* Footer */
+.foot{padding:96px 0 36px}
+.foot-big{font:400 clamp(40px,6vw,86px)/1 var(--serif);letter-spacing:-.03em;margin:0 0 64px;max-width:12em}
+.foot-grid{display:grid;grid-template-columns:minmax(0,5fr) repeat(3,minmax(0,2fr));gap:40px;padding-top:40px;border-top:1px solid var(--rule)}
+.foot h4{margin:0 0 14px;font:500 11.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.foot a{text-decoration:none;font-size:15px}
+.foot a:hover{color:var(--ember-text)}
+.foot address{font-style:normal;font-size:15px;line-height:1.65;color:var(--ink-2)}
+.foot-base{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:64px;font-size:13.5px;color:var(--muted)}
+
+/* Page-load moment */
+.intro-anim .kicker,.intro-anim .h1,.intro-anim .hero-lede,.intro-anim .hero-actions{opacity:0;transform:translateY(18px)}
+.intro-anim .hero-vis{opacity:0;transform:translateX(28px)}
+.ready .kicker,.ready .h1,.ready .hero-lede,.ready .hero-actions,.ready .hero-vis{opacity:1;transform:none;transition:opacity .9s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+.ready .h1{transition-delay:.08s}.ready .hero-lede{transition-delay:.2s}.ready .hero-actions{transition-delay:.3s}.ready .hero-vis{transition-delay:.15s}
+
+/* Responsive */
+@media (max-width:1080px){
+  .nav a:not(.btn){display:none}
+  .menu-btn{display:inline-flex;align-items:center}
+  .nav.open{position:absolute;top:76px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--paper);border-bottom:1px solid var(--rule);padding:8px var(--gut) 20px}
+  .nav.open a:not(.btn){display:block;padding:14px 0;border-bottom:1px solid var(--rule);font-size:17px}
+  .nav.open .btn{margin-top:16px}
+  .people{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tool:nth-child(4){padding-left:0;border-left:0}
+}
+@media (max-width:900px){
+  .sec{padding:84px 0}
+  .hero,.sec-head,.approach,.thread,.hl,.pi,.join .wrap{grid-template-columns:1fr;gap:40px}
+  .thread.flip .t-vis{order:0}
+  .hero{padding-top:36px}
+  .hero-vis{max-width:520px}
+  .creds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cred b{white-space:normal}
+  .cred:nth-child(3){border-left:0;padding-left:0}
+  .cred:nth-child(n+3){border-top:1px solid var(--rule)}
+  .papers{grid-template-columns:1fr}
+  .yg{grid-template-columns:1fr}
+  .yg > h4{position:static;padding:22px 0 0;font-size:26px}
+  .pub{grid-template-columns:1fr}
+  .pub-side{flex-direction:row;align-items:center;justify-content:space-between}
+  .item{grid-template-columns:1fr;gap:10px}
+  .alumni li{grid-template-columns:1fr 1fr;gap:6px 24px}
+  .alumni li p{grid-column:1 / -1}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .join-mosaic{width:100%;opacity:.28}
+  .brand-sub{display:none}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .nav:not(.open) .btn{display:none}
+  .tb-long{display:none}
+  .tb-short{display:inline}
+  .t-vis{margin-inline:calc(-1 * var(--gut));border-radius:0;padding:14px 10px}
+  .t-card{padding:12px 10px 8px}
+  .topbar{font-size:13px}
+  .people{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .alumni li{grid-template-columns:1fr}
+  .wheel .lab{font-size:25px}
+  .wheel .lab-pf{transform:translateX(-18px)}
+  .wheel .core-s{font-size:15px}
+  .mail-row .btn{width:100%}
+  .p-head.plate{gap:8px;padding:10px}
+  .tools{grid-template-columns:1fr}
+  .tool,.tool + .tool{padding:18px 0;border-left:0;border-bottom:1px solid var(--rule)}
+  .t-vis{min-height:0;padding:16px}
+  .pl-frames{gap:10px}
+  .pl-steps{gap:4px}
+  .pi-intro{flex-direction:column}
+  .journals{flex-direction:column;align-items:flex-start;gap:14px}
+  .mq-wrap{width:100%}
+  .foot-grid{grid-template-columns:1fr}
+  .portrait{width:92%}
+  .recruit{right:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .intro-anim .kicker,.intro-anim .h1,.intro-anim .hero-lede,.intro-anim .hero-actions,.intro-anim .hero-vis{opacity:1;transform:none}
+  .wheel .orbit{stroke-dashoffset:0}.wheel .spoke{opacity:.5}.wheel .node{opacity:1;transform:none}
+}
+</style>
+</head>
+<body class="intro-anim">
+
+<div class="topbar">
+  <div class="wrap"><span class="label">Openings</span><span class="tb-long">The lab is looking for motivated students for projects and PhD positions.</span><span class="tb-short">Now recruiting students.</span><a href="#join">How to join</a></div>
+</div>
+
+<header class="head" id="head">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Karnal Lab, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><clipPath id="mk"><rect width="32" height="21.4"/></clipPath><circle cx="16" cy="13.2" r="10" fill="#C4432F" clip-path="url(#mk)"/><rect x="3" y="22.9" width="26" height="2.6" rx="1.3" fill="#15232B"/></svg>
+      <span class="brand-name">Karnal Lab</span>
+      <span class="brand-sub">IIT Indore</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#research">Research</a>
+      <a href="#highlight">Highlight</a>
+      <a href="#publications">Publications</a>
+      <a href="#people">People</a>
+      <a href="#news">News</a>
+      <a href="#contact">Contact</a>
+      <a class="btn solid" href="#join">Join the lab</a>
+    </nav>
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="wrap" aria-labelledby="hero-title">
+    <div class="hero">
+      <div>
+        <div class="kicker">
+          <span class="label">Soft Materials &amp; Interfaces Lab</span>
+          <small>Department of Chemical Engineering, IIT Indore</small>
+        </div>
+        <h1 class="h1" id="hero-title">Engineering <span class="u">interfaces<svg viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path id="u-path" d="M4 16 L396 16"/></svg></span> for sustainability.</h1>
+        <p class="hero-lede">We study how soft polymers stick, slide and come apart, then use high-throughput experiments and data to design adhesives and plastics that can be reused and recycled.</p>
+        <div class="hero-actions">
+          <a class="btn solid" href="#research">Explore our research</a>
+          <a class="btn ghost" href="#publications">Read our papers</a>
+        </div>
+      </div>
+      <div class="hero-vis">
+        <div class="backdrop" data-mosaic="tr" data-seed="11"></div>
+        <figure class="portrait">
+          <figcaption><b>Dr. Preetika Karnal</b><span>Principal investigator</span></figcaption>
+          <img src="assets/img/pi-square.jpg" width="406" height="406" alt="Dr. Preetika Karnal seated at her desk in her office.">
+        </figure>
+        <div class="recruit">
+          <span class="label">Now recruiting</span>
+          <b>PhD and project students</b>
+          <a href="#join">How to join the lab</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="creds" aria-label="Background">
+      <div class="cred"><b>Johns Hopkins</b><span>PhD, Chemical &amp; Biomolecular Engineering</span></div>
+      <div class="cred"><b>Lehigh University</b><span>Postdoctoral associate</span></div>
+      <div class="cred"><b>IIT Bombay</b><span>B.Tech, Chemical Engineering</span></div>
+      <div class="cred"><b>10 papers</b><span>Since 2017, including Physical Review Letters</span></div>
+    </div>
+
+    <div class="journals">
+      <span class="label quiet">Published in</span>
+      <div class="mq-wrap" aria-hidden="true">
+        <div class="mq">
+          <span>Physical Review Letters</span><span>Langmuir</span><span>Soft Matter</span><span>ACS Applied Materials &amp; Interfaces</span><span>The Journal of Chemical Physics</span><span>Chemical Engineering Science</span>
+          <span>Physical Review Letters</span><span>Langmuir</span><span>Soft Matter</span><span>ACS Applied Materials &amp; Interfaces</span><span>The Journal of Chemical Physics</span><span>Chemical Engineering Science</span>
+        </div>
+      </div>
+      <p class="sr">Published in Physical Review Letters, Langmuir, Soft Matter, ACS Applied Materials and Interfaces, The Journal of Chemical Physics and Chemical Engineering Science.</p>
+    </div>
+  </section>
+
+  <!-- Approach -->
+  <section class="sec" id="approach" aria-labelledby="approach-title">
+    <div class="wrap">
+      <div class="approach">
+        <div>
+          <span class="label">Our approach</span>
+          <h2 class="h2" id="approach-title">We work where polymers meet surfaces.</h2>
+          <p class="intro">The UN's 17 Sustainable Development Goals have pushed materials research toward polymers that perform well and can be made, reused and recycled responsibly. We tackle that at the interface, bringing five tools to one goal.</p>
+          <p style="margin:28px 0 0"><a class="link" href="https://sdgs.un.org/goals">The 17 goals &#8599;</a></p>
+        </div>
+        <svg class="wheel" id="wheel" viewBox="0 0 640 580" role="img" aria-label="Diagram: sustainability at the centre, surrounded by surface energetics, chemistry, 3D printing, machine learning and physical forces.">
+          <circle class="orbit" cx="320" cy="290" r="190"/>
+          <g>
+            <line class="spoke" x1="320" y1="198" x2="320" y2="134"/>
+            <line class="spoke" x1="405.6" y1="262.2" x2="472.2" y2="240.6"/>
+            <line class="spoke" x1="372.9" y1="362.8" x2="414.1" y2="419.5"/>
+            <line class="spoke" x1="267.1" y1="362.8" x2="225.9" y2="419.5"/>
+            <line class="spoke" x1="234.4" y1="262.2" x2="167.8" y2="240.6"/>
+          </g>
+          <circle class="core" cx="320" cy="290" r="92"/>
+          <svg class="ic core-ic" x="302" y="236" width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.79 1.79 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.78 1.78 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.78 1.78 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>
+          <text class="core-s" x="320" y="295" text-anchor="middle">THE GOAL</text>
+          <text class="core-t" x="320" y="327" text-anchor="middle">Sustainability</text>
+          <!-- Icons: Lucide (lucide.dev, ISC licence) -->
+          <g class="node" style="transition-delay:.2s">
+            <circle class="dot" cx="320" cy="100" r="34"/>
+            <svg class="ic" x="305.0" y="85.0" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"/></svg>
+            <text class="lab" x="320" y="52" text-anchor="middle">Surface energetics</text>
+          </g>
+          <g class="node" style="transition-delay:.35s">
+            <circle class="dot" cx="500.7" cy="231.3" r="34"/>
+            <svg class="ic" x="485.7" y="216.3" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>
+            <text class="lab" x="500.7" y="296" text-anchor="middle">Chemistry</text>
+          </g>
+          <g class="node" style="transition-delay:.5s">
+            <circle class="dot" cx="431.7" cy="443.7" r="34"/>
+            <svg class="ic" x="416.7" y="428.7" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v1"/><path d="M12 8h8"/><path d="M15 20v-3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/><path d="M4 20h16"/><path d="M4 22V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v18"/><path d="M4 8h4"/><path d="M8.635 10.093A2 2 0 0 1 8 8.631V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-.293.707l-1 1a1 1 0 0 1-1.414 0z"/></svg>
+            <text class="lab" x="431.7" y="508" text-anchor="middle">3D printing</text>
+          </g>
+          <g class="node" style="transition-delay:.65s">
+            <circle class="dot" cx="208.3" cy="443.7" r="34"/>
+            <svg class="ic" x="193.3" y="428.7" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13h4"/><path d="M12 18h6a2 2 0 0 1 2 2v1"/><path d="M12 8h8"/><path d="M12 9a4.17 4.17 0 0 1-3 4"/><path d="M16 8V5a2 2 0 0 1 2-2"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/><path d="M6.294 6.294A3 3 0 1 1 12 5v13a4 4 0 1 1-7.967-.518"/><circle cx="16" cy="13" r=".5"/><circle cx="18" cy="3" r=".5"/><circle cx="20" cy="21" r=".5"/><circle cx="20" cy="8" r=".5"/></svg>
+            <text class="lab" x="208.3" y="508" text-anchor="middle">Machine learning</text>
+          </g>
+          <g class="node" style="transition-delay:.8s">
+            <circle class="dot" cx="139.3" cy="231.3" r="34"/>
+            <svg class="ic" x="124.3" y="216.3" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10V8"/><path d="M12 16v-2"/><path d="M12 22v-2"/><path d="M12 4V2"/><path d="m19 15 3-3-3-3"/><path d="M22 12h-6"/><path d="m5 15-3-3 3-3"/><path d="M8 12H2"/></svg>
+            <text class="lab lab-pf" x="139.3" y="296" text-anchor="middle">Physical forces</text>
+          </g>
+        </svg>
+      </div>
+      <div class="tools">
+        <div class="tool"><b>Surface energetics</b><p>How strongly a surface attracts, wets and holds on to another material.</p></div>
+        <div class="tool"><b>Chemistry</b><p>The molecular make-up of polymers, adhesives and the surfaces they meet.</p></div>
+        <div class="tool"><b>3D printing</b><p>Building polymer parts and samples layer by layer.</p></div>
+        <div class="tool"><b>Machine learning</b><p>Models that learn patterns from experimental data.</p></div>
+        <div class="tool"><b>Physical forces</b><p>The stresses that stretch, peel, cut and break soft materials.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Research -->
+  <section class="sec" id="research" aria-labelledby="research-title" style="padding-top:40px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="label">Research</span>
+          <h2 class="h2" id="research-title">Three questions we are working on.</h2>
+        </div>
+        <p class="intro">Each line of work asks how a polymer behaves at an interface, then uses the answer to make materials last longer or come back for another use.</p>
+      </div>
+
+      <div class="threads">
+        <!-- Thread: high-throughput -->
+        <article class="thread" data-play>
+          <div class="t-vis" data-mosaic="bl" data-seed="3">
+            <div class="t-card">
+              <div class="t-card-top"><span>High-throughput loop</span><i>Concept</i></div>
+              <svg class="dia" id="dia-ht" viewBox="0 0 480 250" role="img" aria-label="Experimental parameters, material properties and surface properties feed an array of high-throughput tests; measured performance trains a machine-learning model.">
+                <defs><marker id="ah1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15232B"/></marker></defs>
+                <g class="chip"><rect x="8" y="38" width="118" height="46" rx="9"/><text x="67" y="57">Experimental</text><text x="67" y="74">parameters</text></g>
+                <g class="chip"><rect x="8" y="94" width="118" height="46" rx="9"/><text x="67" y="113">Material</text><text x="67" y="130">properties</text></g>
+                <g class="chip"><rect x="8" y="150" width="118" height="46" rx="9"/><text x="67" y="169">Surface</text><text x="67" y="186">properties</text></g>
+                <path class="flow" d="M132 117 H150" marker-end="url(#ah1)"/>
+                <rect class="frame" x="158" y="40" width="104" height="154" rx="10"/>
+                <g id="wells"></g>
+                <path class="flow" d="M268 117 H288" marker-end="url(#ah1)"/>
+                <rect class="frame" x="296" y="62" width="76" height="110" rx="10"/>
+                <line x1="304" y1="160.5" x2="364" y2="160.5" stroke="#15232B" stroke-width="1"/>
+                <rect class="bar" x="305" y="120" width="10" height="40" rx="1.5"/>
+                <rect class="bar" x="321" y="94" width="10" height="66" rx="1.5"/>
+                <rect class="bar" x="337" y="110" width="10" height="50" rx="1.5"/>
+                <rect class="bar best" x="353" y="80" width="10" height="80" rx="1.5"/>
+                <path class="flow" d="M378 117 H398" marker-end="url(#ah1)"/>
+                <g id="nn"></g>
+                <text class="cap" x="67" y="230">Inputs</text>
+                <text class="cap" x="210" y="230">Tests</text>
+                <text class="cap" x="334" y="230">Performance</text>
+                <text class="cap" x="438" y="230">Model</text>
+              </svg>
+            </div>
+          </div>
+          <div class="t-copy">
+            <span class="label">Data-driven materials</span>
+            <h3>Can experiments run fast enough to feed machine learning?</h3>
+            <p>Machine learning could speed up how new materials are developed, but there is too little experimental data to train it. We are building high-throughput experiments that generate that data, so more sustainable polymers can be designed faster.</p>
+            <div class="t-meta"><span>High-throughput testing for data-driven materials development</span></div>
+          </div>
+        </article>
+
+        <!-- Thread: recycling -->
+        <article class="thread flip" data-play>
+          <div class="t-vis" data-mosaic="tr" data-seed="7">
+            <div class="t-card">
+              <div class="t-card-top"><span>Mechanical recycling</span><i>Concept</i></div>
+              <svg class="dia rec" viewBox="0 0 480 250" role="img" aria-label="A blade cuts a polymer block, the pieces are remolded together, and the question is whether the remolded polymer keeps its strength.">
+                <defs>
+                  <marker id="ah2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15232B"/></marker>
+                  <clipPath id="blk"><rect x="8" y="120" width="160" height="72" rx="7"/></clipPath>
+                </defs>
+                <rect x="8" y="120" width="160" height="72" rx="7" fill="#EADBC3" stroke="#15232B" stroke-width="1"/>
+                <g clip-path="url(#blk)" fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M16 138 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>
+                  <path d="M10 156 q10 7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>
+                  <path d="M16 174 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>
+                </g>
+                <g class="blade">
+                  <rect x="80" y="18" width="16" height="30" rx="3" fill="#15232B"/>
+                  <path d="M80 48 H96 L88 112 Z" fill="#B9C9C9" stroke="#15232B" stroke-width="1"/>
+                </g>
+                <path class="crack" d="M84 120 L88 150 L92 120" fill="none" stroke="#C4432F" stroke-width="2.2" stroke-linejoin="round"/>
+                <path class="flow" d="M176 156 H196" marker-end="url(#ah2)"/>
+                <g class="piece-l">
+                  <rect x="204" y="124" width="58" height="64" rx="6" fill="#EADBC3" stroke="#15232B" stroke-width="1"/>
+                  <path d="M210 142 q8 -6 16 0 t16 0 t14 0" fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M210 166 q8 6 16 0 t16 0 t14 0" fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+                <g class="piece-r">
+                  <rect x="270" y="124" width="58" height="64" rx="6" fill="#EADBC3" stroke="#15232B" stroke-width="1"/>
+                  <path d="M276 142 q8 -6 16 0 t16 0 t14 0" fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M276 166 q8 6 16 0 t16 0 t14 0" fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+                <path d="M230 104 h22 m-6 -5 l6 5 l-6 5 M302 104 h-22 m6 -5 l-6 5 l6 5" fill="none" stroke="#15232B" stroke-width="1.3" stroke-linecap="round"/>
+                <path class="flow" d="M336 156 H356" marker-end="url(#ah2)"/>
+                <rect x="364" y="120" width="108" height="72" rx="7" fill="#EADBC3" stroke="#15232B" stroke-width="1"/>
+                <g fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M372 138 q8 -6 16 0 t16 0"/><path d="M414 138 q8 6 16 0 t16 0 t10 0"/>
+                  <path d="M370 156 q8 6 16 0 t16 0 t16 0"/><path d="M426 156 q8 -6 16 0 t16 0"/>
+                  <path d="M372 174 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t8 0"/>
+                </g>
+                <rect x="368" y="76" width="100" height="28" rx="14" fill="#FFFFFF" stroke="#C4432F" stroke-width="1.2"/>
+                <text x="418" y="94.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#B83A27">Strength kept?</text>
+                <text class="cap" x="88" y="230">Cut</text>
+                <text class="cap" x="266" y="230">Remold</text>
+                <text class="cap" x="418" y="230">Reuse</text>
+              </svg>
+            </div>
+          </div>
+          <div class="t-copy">
+            <span class="label">Polymer recycling</span>
+            <h3>Does a recycled polymer keep its strength?</h3>
+            <p>Polymers are often cut and remolded before they are repolymerised and used again, and they can lose strength along the way. We study how this mechanical processing changes a polymer's structure and properties, so recycled material keeps its quality.</p>
+            <div class="t-meta"><span>Mechanical forces in polymer recycling</span><a class="link" href="https://doi.org/10.1063/5.0160570">Related: Slicing of a soft solid, J. Chem. Phys. 2023 &#8599;</a></div>
+          </div>
+        </article>
+
+        <!-- Thread: debonding -->
+        <article class="thread" data-play>
+          <div class="t-vis" data-mosaic="br" data-seed="5">
+            <div class="t-card">
+              <div class="t-card-top"><span>Debonding a soft probe</span><i>Real micrographs</i></div>
+              <svg class="dia" id="dia-deb" viewBox="0 0 480 250" role="img" aria-label="A probe is pulled away from an adhesive film; the force rises to a peak and falls; seen from below, air fingers into the adhesive.">
+                <defs>
+                  <marker id="ah3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15232B"/></marker>
+                  <clipPath id="micro"><rect x="338" y="58" width="134" height="132" rx="7"/></clipPath>
+                </defs>
+                <rect x="8" y="186" width="142" height="7" rx="2" fill="#15232B"/>
+                <rect x="8" y="176" width="142" height="10" fill="#E6C7A1"/>
+                <rect id="neck" x="67" y="150" width="24" height="26" fill="#E6C7A1" style="transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)"/>
+                <g id="probe">
+                  <rect x="73" y="62" width="12" height="60" fill="#15232B"/>
+                  <path d="M51 120 V148 a28 28 0 0 0 56 0 V120 Z" fill="#C4432F"/>
+                </g>
+                <path d="M120 70 V40" fill="none" stroke="#15232B" stroke-width="1.3" marker-end="url(#ah3)"/>
+                <text x="128" y="54" font-size="12" font-weight="600">Pull</text>
+                <path d="M178 196 H312" stroke="#15232B" stroke-width="1"/>
+                <path d="M178 196 V64" stroke="#15232B" stroke-width="1"/>
+                <path id="curve" d="M182 192 C 206 190, 218 94, 238 86 S 262 176, 310 186" fill="none" stroke="#15232B" stroke-width="1.8"/>
+                <circle id="dot" cx="182" cy="192" r="5.5" fill="#C4432F"/>
+                <text x="186" y="74" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="#626E75">force</text>
+                <text x="310" y="212" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="#626E75" text-anchor="end">time</text>
+                <g clip-path="url(#micro)">
+                  <image class="mf" href="assets/img/prl-rigid-1.jpg" x="338" y="58" width="134" height="132" preserveAspectRatio="xMidYMid slice"/>
+                  <image class="mf" href="assets/img/prl-rigid-2.jpg" x="338" y="58" width="134" height="132" preserveAspectRatio="xMidYMid slice" opacity="0"/>
+                  <image class="mf" href="assets/img/prl-rigid-3.jpg" x="338" y="58" width="134" height="132" preserveAspectRatio="xMidYMid slice" opacity="0"/>
+                </g>
+                <rect x="338" y="58" width="134" height="132" rx="7" fill="none" stroke="#15232B" stroke-width="1"/>
+                <text class="cap" x="79" y="230">Side view</text>
+                <text class="cap" x="245" y="230">Force</text>
+                <text class="cap" x="405" y="230">Bottom view</text>
+              </svg>
+            </div>
+          </div>
+          <div class="t-copy">
+            <span class="label">Adhesion and reuse</span>
+            <h3>Can we predict when an adhesive can be reused?</h3>
+            <p>Adhesives made from sustainably sourced polymers would help meet sustainability goals, but how these materials debond is still not well understood. We measure the forces and instabilities as an adhesive lets go, to predict how well it can be reused.</p>
+            <div class="t-meta"><span>Predicting polymer reusability through debonding</span><a class="link" href="#highlight">See the highlight from Physical Review Letters &#8595;</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Highlight -->
+  <section class="sec highlight" id="highlight" aria-labelledby="hl-title">
+    <div class="wrap hl">
+      <div class="hl-copy">
+        <span class="label">Research highlight, Physical Review Letters 2023</span>
+        <h2 class="h2" id="hl-title">A softer probe keeps the adhesive from fingering.</h2>
+        <p>Pull a probe out of a thin, viscous adhesive and air invades the film in branching fingers, a Saffman&#8211;Taylor instability. Change only the stiffness of the probe and the picture changes.</p>
+        <p>With a rigid probe, fingers form and break up the contact. With a soft silicone probe, the contact shrinks as a clean circle. Karnal and colleagues suggest that viscous forces deform the soft probe, and that this elastohydrodynamic deformation stabilises the interface, without changing the adhesive strength.</p>
+        <div class="hl-actions">
+          <a class="btn solid" href="https://doi.org/10.1103/PhysRevLett.131.138201">Read the paper</a>
+          <a class="btn ghost" href="https://arxiv.org/abs/2309.09704">Preprint on arXiv</a>
+        </div>
+      </div>
+      <div class="player" id="player" data-play>
+        <div class="pl-frames">
+          <figure class="pl-panel">
+            <div class="pl-top rigid"><b>Rigid probe</b><output id="t-rigid">t = 15 s</output></div>
+            <div class="pl-stage" id="stage-rigid">
+              <img class="on" src="assets/img/prl-rigid-1.jpg" alt="Rigid probe, frame 1: a round contact zone." width="368" height="355">
+              <img src="assets/img/prl-rigid-2.jpg" alt="Rigid probe, frame 2: fingers appear around the contact edge." width="365" height="355">
+              <img src="assets/img/prl-rigid-3.jpg" alt="Rigid probe, frame 3: branching fingers fill the contact." width="363" height="355">
+              <img src="assets/img/prl-rigid-4.jpg" alt="Rigid probe, frame 4: the fingered contact breaks apart." width="364" height="355">
+              <img src="assets/img/prl-rigid-5.jpg" alt="Rigid probe, frame 5: a small remnant of the contact." width="365" height="355">
+              <img src="assets/img/prl-rigid-6.jpg" alt="Rigid probe, frame 6: the contact has detached." width="366" height="355">
+            </div>
+            <figcaption>Air fingers into the film and breaks up the contact.</figcaption>
+          </figure>
+          <figure class="pl-panel">
+            <div class="pl-top soft"><b>Soft probe</b><output id="t-soft">t = 21 s</output></div>
+            <div class="pl-stage" id="stage-soft">
+              <img class="on" src="assets/img/prl-soft-1.jpg" alt="Soft probe, frame 1: a large round contact." width="368" height="357">
+              <img src="assets/img/prl-soft-2.jpg" alt="Soft probe, frame 2: the round contact shrinks evenly." width="365" height="357">
+              <img src="assets/img/prl-soft-3.jpg" alt="Soft probe, frame 3: the contact stays circular as it shrinks." width="363" height="357">
+              <img src="assets/img/prl-soft-4.jpg" alt="Soft probe, frame 4: a small circular contact just before detaching." width="364" height="357">
+              <img src="assets/img/prl-soft-5.jpg" alt="Soft probe, frame 5: the probe has detached." width="365" height="357">
+              <img src="assets/img/prl-soft-6.jpg" alt="Soft probe, frame 6: the surface after detachment." width="366" height="357">
+            </div>
+            <figcaption>The contact shrinks as a stable circle (E = 0.18 MPa).</figcaption>
+          </figure>
+        </div>
+        <div class="pl-bar">
+          <button class="pl-play" id="pl-play" aria-label="Pause"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1"/><rect x="8.5" y="1" width="3.5" height="12" rx="1"/></svg></button>
+          <div class="pl-steps" id="pl-steps" role="group" aria-label="Frames"></div>
+        </div>
+        <p class="pl-note">Bottom views of the contact during debonding, six moments for each probe (scale bar in the paper: 400 &micro;m). From Karnal et al., Phys. Rev. Lett. 131, 138201 (2023), Fig. 3.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PI -->
+  <section class="sec" id="pi" aria-labelledby="pi-title">
+    <div class="wrap pi">
+      <div>
+        <span class="label">Principal investigator</span>
+        <h2 class="h2" id="pi-title">Dr. Preetika Karnal</h2>
+        <p class="pi-role">Assistant Professor, Department of Chemical Engineering, IIT Indore</p>
+        <div class="pi-intro">
+          <img src="assets/img/pi-card.jpg" width="220" height="275" alt="Portrait of Dr. Preetika Karnal.">
+          <p>Preetika Karnal is an Assistant Professor of Chemical Engineering at IIT Indore, where she leads the Soft Materials and Interfaces Lab. Before joining IIT Indore she was a postdoctoral associate at Lehigh University with Professor Anand Jagota. She received her PhD in Chemical and Biomolecular Engineering from Johns Hopkins University, advised by Professor Joelle Frechette, and her B.Tech in Chemical Engineering from IIT Bombay. Her work aims to develop sustainable materials efficiently.</p>
+        </div>
+        <div class="profiles">
+          <a href="https://scholar.google.com/citations?user=csVZYykAAAAJ&amp;hl=en">Google Scholar &#8599;</a>
+          <a href="https://orcid.org/0000-0003-3778-1464">ORCID &#8599;</a>
+          <a href="https://www.linkedin.com/in/pkarnal">LinkedIn &#8599;</a>
+        </div>
+      </div>
+      <ol class="path" aria-label="Career path">
+        <li><span>1</span><div><b>IIT Bombay</b><p>B.Tech, Chemical Engineering</p></div></li>
+        <li><span>2</span><div><b>Johns Hopkins University</b><p>PhD, Chemical and Biomolecular Engineering, with Prof. Joelle Frechette. Thesis on the adhesion of a viscoelastic polymer to wet or compliant substrates (2021).</p></div></li>
+        <li><span>3</span><div><b>Lehigh University</b><p>Postdoctoral associate with Prof. Anand Jagota</p></div></li>
+        <li><span>4</span><div><b>IIT Indore</b><p>Assistant Professor, leading the Soft Materials and Interfaces Lab</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Publications -->
+  <section class="sec" id="publications" aria-labelledby="pub-title" style="padding-top:40px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="label">Publications</span>
+          <h2 class="h2" id="pub-title">Selected papers</h2>
+        </div>
+        <p class="intro">Ten publications since 2017, from underwater adhesion to the mechanics of slicing and sliding soft solids.</p>
+      </div>
+
+      <div class="papers" id="papers">
+        <a class="paper" href="https://doi.org/10.1103/PhysRevLett.131.138201">
+          <div class="p-head plate">
+            <figure><img src="assets/img/prl-plate-rigid.jpg" width="250" height="250" loading="lazy" alt="Rigid probe: air fingers branch through the adhesive contact as the probe pulls away."><figcaption>Rigid probe</figcaption></figure>
+            <figure><img src="assets/img/prl-plate-soft.jpg" width="223" height="223" loading="lazy" alt="Soft probe: the contact stays circular as the probe pulls away."><figcaption>Soft probe</figcaption></figure>
+          </div>
+          <div class="p-body">
+            <span class="label">Physical Review Letters &middot; 2023</span>
+            <h3>Interface Stabilization in Adhesion Caused by Elastohydrodynamic Deformation</h3>
+            <p class="p-authors"><b>P. Karnal</b>, Y. Wang, A. Jha, S. Gryska, C. Barrios, J. Frechette</p>
+            <div class="p-foot"><span>131, 138201</span><span>Read paper &#8599;</span></div>
+          </div>
+        </a>
+        <a class="paper" href="https://doi.org/10.1021/acs.langmuir.5c05261">
+          <div class="p-head plate one">
+            <figure><img src="assets/img/langmuir-2026-sem.jpg" width="576" height="376" loading="lazy" alt="Scanning electron micrograph of soft micropillars, 10 micrometres across, in a square array."><figcaption>Pillar array, SEM</figcaption></figure>
+          </div>
+          <div class="p-body">
+            <span class="label">Langmuir &middot; 2026</span>
+            <h3>A Layer-Based Model for Frictional Sliding of Pillar Arrays</h3>
+            <p class="p-authors">J. Kaur, X. Xiao, <b>P. Karnal</b>, C.-Y. Hui, A. Jagota</p>
+            <div class="p-foot"><span>42(7), 5440&ndash;5451</span><span>Read paper &#8599;</span></div>
+          </div>
+        </a>
+        <a class="paper" href="https://doi.org/10.1021/acsami.7b13984">
+          <div class="p-head plate">
+            <figure><img src="assets/img/acsami-2017-air.jpg" width="301" height="244" loading="lazy" alt="Debonding in air: the adhesive contact breaks up into fingers and cavities."><figcaption>In air</figcaption></figure>
+            <figure><img src="assets/img/acsami-2017-water.jpg" width="301" height="244" loading="lazy" alt="Debonding under water: the contact opens from cracks at its edge."><figcaption>Under water</figcaption></figure>
+          </div>
+          <div class="p-body">
+            <span class="label">ACS Appl. Mater. Interfaces &middot; 2017</span>
+            <h3>Importance of Substrate Functionality on the Adhesion and Debonding of a Pressure-Sensitive Adhesive under Water</h3>
+            <p class="p-authors"><b>P. Karnal</b>, P. Roberts, S. Gryska, C. King, C. Barrios, J. Frechette</p>
+            <div class="p-foot"><span>9(48), 42344&ndash;42353</span><span>Read paper &#8599;</span></div>
+          </div>
+        </a>
+      </div>
+      <p class="fig-credit">Images from the papers: Phys. Rev. Lett. 131, 138201 (2023), Fig.&nbsp;3; Langmuir 42, 5440 (2026), Fig.&nbsp;1, CC&nbsp;BY&nbsp;4.0; ACS Appl. Mater. Interfaces 9, 42344 (2017), Fig.&nbsp;6.</p>
+
+      <div class="all-head">
+        <h3>All publications</h3>
+        <div class="filters" id="filters" role="group" aria-label="Filter publications"></div>
+      </div>
+      <div class="ylist" id="ylist"></div>
+      <p class="cofirst">* Equal contribution.</p>
+    </div>
+  </section>
+
+  <!-- People -->
+  <section class="sec" id="people" aria-labelledby="people-title" style="padding-top:40px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="label">People</span>
+          <h2 class="h2" id="people-title">The team</h2>
+        </div>
+        <p class="intro">The lab is based in IIT Indore's Department of Chemical Engineering, and it is growing.</p>
+      </div>
+      <figure class="group">
+        <img src="assets/img/group.jpg" width="1280" height="797" alt="Dr. Preetika Karnal standing with two students on a paved campus plaza.">
+        <figcaption>Prof. Karnal with lab members</figcaption>
+      </figure>
+      <div class="people">
+        <figure class="person">
+          <div class="ph"><img src="assets/img/pi-card.jpg" width="220" height="275" alt="Dr. Preetika Karnal."></div>
+          <figcaption><h3>Preetika Karnal</h3><span class="role">Principal investigator</span><p>Adhesion, soft solids and sustainable polymers.</p></figcaption>
+        </figure>
+        <figure class="person">
+          <div class="ph" data-mosaic="tr" data-seed="45"><span class="mono" aria-hidden="true">PK</span></div>
+          <figcaption><h3>Prince Kumar</h3><span class="role">Project student</span></figcaption>
+        </figure>
+        <figure class="person">
+          <div class="ph"><img src="assets/img/mannan-mahajan.jpg" width="440" height="550" alt="Mannan Mahajan."></div>
+          <figcaption><h3>Mannan Mahajan</h3><span class="role">B.Tech project student</span><p>Chemical Engineering, IIT Indore.</p></figcaption>
+        </figure>
+        <figure class="person">
+          <div class="ph" data-mosaic="br" data-seed="46"><span class="mono" aria-hidden="true">VB</span></div>
+          <figcaption><h3>Vedika Butle</h3><span class="role">Project student</span></figcaption>
+        </figure>
+        <a class="join-card" href="#join" data-mosaic="tl" data-seed="44">
+          <span class="label on-dark">Openings</span>
+          <b>Join the lab</b>
+          <span class="go">Projects and PhD positions</span>
+        </a>
+      </div>
+      <div class="alumni">
+        <h3>Past researchers</h3>
+        <ul>
+          <li><b>Harsh Gorade</b><span class="role">Summer researcher, 2025</span><p>Conceptual design of a peeling apparatus using CAD tools.</p></li>
+          <li><b>Kushan Gelani</b><span class="role">Summer researcher</span><p>Viscous fingering in Hele-Shaw flow, studied in ANSYS.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section class="sec" id="news" aria-labelledby="news-title" style="padding-top:40px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="label">News</span>
+          <h2 class="h2" id="news-title">Lab news</h2>
+        </div>
+      </div>
+      <div class="news">
+        <div class="item"><time datetime="2026-02-10">10 Feb 2026</time><span class="tag">Paper</span><p>New paper in <a href="https://doi.org/10.1021/acs.langmuir.5c05261"><i>Langmuir</i></a> on how arrays of soft pillars slide, with Jasreen Kaur, Xuemei Xiao, Chung-Yuen Hui and Anand Jagota.</p></div>
+        <div class="item"><time datetime="2025-07-16">16 Jul 2025</time><span class="tag">Project</span><p>Harsh Gorade finished his summer project on the conceptual design of a peeling apparatus, using CAD tools.</p></div>
+        <div class="item"><time datetime="2025">2025</time><span class="tag">Project</span><p>Kushan Gelani finished his summer project, an exploratory study of viscous fingering in Hele-Shaw flow using ANSYS.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Join -->
+  <section class="join" id="join" aria-labelledby="join-title">
+    <div class="join-mosaic" data-mosaic="right" data-seed="9"></div>
+    <div class="wrap">
+      <div class="join-copy">
+        <span class="label on-dark">Join the lab</span>
+        <h2 class="h2" id="join-title">We are looking for motivated students.</h2>
+        <p class="intro">Projects and PhD positions in adhesion, polymer recycling and data-driven materials development.</p>
+        <div class="join-apply">
+          <h3>How to apply</h3>
+          <p>Email Prof. Karnal your CV, your transcript and a short note on which research thread interests you and why.</p>
+          <div class="mail-row">
+            <a class="btn sand" href="mailto:karnal@iiti.ac.in?subject=Joining%20the%20Soft%20Materials%20and%20Interfaces%20Lab"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>karnal@iiti.ac.in</a>
+            <button class="btn line" id="copy-email" type="button" data-email="karnal@iiti.ac.in"><svg class="i i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="i i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copy address</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="positions">
+        <div class="pos"><span class="pos-k">PhD</span><h3>Doctoral research</h3><p>PhD students join through IIT Indore's PhD admissions. If our research interests you, write to Prof. Karnal before you apply.</p></div>
+        <div class="pos"><span class="pos-k">Projects</span><h3>B.Tech projects and summer research</h3><p>Undergraduate projects on any of our three research threads: data-driven materials, polymer recycling, and adhesion and reuse.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <p class="foot-big">Soft Materials and Interfaces Lab</p>
+    <div class="foot-grid">
+      <div>
+        <h4>Visit</h4>
+        <address>Department of Chemical Engineering<br>Indian Institute of Technology Indore<br>Khandwa Road, Simrol<br>Indore, Madhya Pradesh 453552, India</address>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul><li><a href="#research">Research</a></li><li><a href="#highlight">Highlight</a></li><li><a href="#publications">Publications</a></li><li><a href="#people">People</a></li><li><a href="#news">News</a></li><li><a href="#join">Join</a></li></ul>
+      </div>
+      <div>
+        <h4>Profiles</h4>
+        <ul><li><a href="https://scholar.google.com/citations?user=csVZYykAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://orcid.org/0000-0003-3778-1464">ORCID</a></li><li><a href="https://www.linkedin.com/in/pkarnal">LinkedIn</a></li></ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul><li><a href="mailto:karnal@iiti.ac.in">karnal@iiti.ac.in</a></li><li><a href="https://www.iiti.ac.in/">IIT Indore</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-base"><span>&copy; 2026 Soft Materials and Interfaces Lab, IIT Indore</span><a href="#top">Back to top &#8593;</a></div>
+  </div>
+</footer>
+
+<script>
+{
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // Page-load moment
+  requestAnimationFrame(() => document.body.classList.add('ready'));
+
+  // Header border once scrolled
+  const head = $('#head');
+  const onScroll = () => head.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Mobile menu
+  const menuBtn = $('#menu-btn'), nav = $('#nav');
+  menuBtn.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.textContent = open ? 'Close' : 'Menu';
+  });
+  $$('#nav a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = 'Menu'; }));
+
+  // Hero underline: an interface that fingers, then settles into a smooth line
+  const uPath = $('#u-path');
+  const uShape = (amp) => {
+    let d = '';
+    for (let i = 0; i <= 80; i++) {
+      const x = 4 + i * 4.9, t = x / 400;
+      const y = 17 - 3 * t + amp * (Math.sin(t * 2 * Math.PI * 7) * 6 + Math.sin(t * 2 * Math.PI * 13 + 1.1) * 3.2) + (1 - amp) * Math.sin(t * Math.PI) * -2.5;
+      d += (i ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(2);
+    }
+    return d;
+  };
+  if (reduce) { uPath.setAttribute('d', uShape(0)); }
+  else {
+    uPath.setAttribute('d', uShape(1));
+    const len = uPath.getTotalLength();
+    uPath.style.strokeDasharray = len; uPath.style.strokeDashoffset = len;
+    const t0 = performance.now() + 450;
+    const step = (now) => {
+      const t = Math.max(0, now - t0);
+      const draw = Math.min(1, t / 900), settle = Math.min(1, Math.max(0, (t - 700) / 1400));
+      const e = 1 - Math.pow(1 - settle, 3);
+      uPath.setAttribute('d', uShape(1 - e));
+      uPath.style.strokeDashoffset = (1 - (1 - Math.pow(1 - draw, 3))) * len;
+      if (t < 2200) requestAnimationFrame(step); else { uPath.style.strokeDasharray = 'none'; uPath.setAttribute('d', uShape(0)); }
+    };
+    requestAnimationFrame(step);
+  }
+
+  // Data mosaic for lagoon panels
+  const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const palette = ['#C08552', '#C08552', '#D9A574', '#F4E8D6', '#E6C7A1', '#2B5A64', '#0F2A31'];
+  const mosaics = [];
+  const buildMosaic = (host) => {
+    let c = host.querySelector(':scope > canvas.mosaic');
+    if (!c) { c = document.createElement('canvas'); c.className = 'mosaic'; c.setAttribute('aria-hidden', 'true'); host.prepend(c); }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = mulberry(Number(host.dataset.seed || 1));
+    const mode = host.dataset.mosaic, cell = 13, gap = 3;
+    const cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+    const hot = (x, y) => {
+      const u = x / cols, v = y / rows;
+      const d = { tr: Math.hypot(1 - u, v), tl: Math.hypot(u, v), br: Math.hypot(1 - u, 1 - v), bl: Math.hypot(u, 1 - v), right: (1 - u) * 1.2 }[mode] ?? 1;
+      return Math.max(0, 0.62 - d * 0.78);
+    };
+    ctx.fillStyle = 'rgba(185,201,201,.14)';
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) ctx.fillRect(x * cell + cell / 2 - 0.75, y * cell + cell / 2 - 0.75, 1.5, 1.5);
+    const cells = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const p = hot(x, y) + 0.012;
+      if (r() < p) { const col = palette[Math.floor(r() * palette.length)]; cells.push({ x, y, col, a: 0.55 + r() * 0.45 }); }
+    }
+    const paint = (cl) => { ctx.clearRect(cl.x * cell, cl.y * cell, cell, cell); ctx.fillStyle = 'rgba(185,201,201,.14)'; ctx.fillRect(cl.x * cell + cell / 2 - 0.75, cl.y * cell + cell / 2 - 0.75, 1.5, 1.5); ctx.globalAlpha = cl.a; ctx.fillStyle = cl.col; ctx.fillRect(cl.x * cell + gap / 2, cl.y * cell + gap / 2, cell - gap, cell - gap); ctx.globalAlpha = 1; };
+    cells.forEach(paint);
+    const m = mosaics.find(m => m.host === host);
+    const rec = { host, cells, paint, r };
+    if (m) Object.assign(m, rec); else mosaics.push(rec);
+  };
+  const hosts = $$('[data-mosaic]');
+  hosts.forEach(buildMosaic);
+  const ro = new ResizeObserver(entries => entries.forEach(e => buildMosaic(e.target)));
+  hosts.forEach(h => ro.observe(h));
+  if (!reduce) setInterval(() => {
+    mosaics.forEach(m => {
+      if (!m.visible || !m.cells.length) return;
+      for (let k = 0; k < 2; k++) { const cl = m.cells[Math.floor(m.r() * m.cells.length)]; cl.a = cl.a > 0.6 ? 0.18 + m.r() * 0.2 : 0.7 + m.r() * 0.3; m.paint(cl); }
+    });
+  }, 160);
+
+  // Visibility: reveal once, play while visible
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    const el = e.target;
+    if (e.isIntersecting) el.classList.add('in');
+    if (el.hasAttribute('data-play')) el.classList.toggle('play', e.isIntersecting);
+    const m = mosaics.find(m => m.host === el); if (m) m.visible = e.isIntersecting;
+  }), { threshold: 0.18 });
+  [$('#wheel'), ...$$('[data-play]'), ...hosts].forEach(el => io.observe(el));
+
+  // High-throughput diagram: wells fill, bars grow, the model lights up, then reset
+  const NS = 'http://www.w3.org/2000/svg';
+  const wellsG = $('#wells'), wells = [];
+  for (let row = 0; row < 6; row++) for (let col = 0; col < 4; col++) {
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', 171.5 + col * 21); r.setAttribute('y', 57.5 + row * 21); r.setAttribute('width', 14); r.setAttribute('height', 14); r.setAttribute('rx', 2);
+    r.setAttribute('class', 'well'); wellsG.appendChild(r); wells.push(r);
+  }
+  const nnG = $('#nn'); const layers = [[410, [92, 117, 142]], [438, [80, 104, 128, 152]], [466, [104, 128]]];
+  for (let l = 0; l < 2; l++) for (const y1 of layers[l][1]) for (const y2 of layers[l + 1][1]) {
+    const ln = document.createElementNS(NS, 'line');
+    ln.setAttribute('x1', layers[l][0]); ln.setAttribute('y1', y1); ln.setAttribute('x2', layers[l + 1][0]); ln.setAttribute('y2', y2); ln.setAttribute('class', 'edge'); nnG.appendChild(ln);
+  }
+  layers.forEach(([x, ys], li) => ys.forEach(y => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 5.5); c.setAttribute('class', 'neuron' + (li === 2 ? ' out' : '')); nnG.appendChild(c); }));
+  const ht = $('#dia-ht'), htHost = ht.closest('[data-play]');
+  const order = wells.map((w, i) => i).sort(() => 0);
+  let htStep = 0;
+  const htTick = () => {
+    if (reduce) { wells.forEach(w => w.classList.add('done')); ht.classList.add('grown', 'think'); return; }
+    if (htHost.classList.contains('play')) {
+      if (htStep < wells.length) { const w = wells[order[htStep]]; w.classList.add('on'); setTimeout(() => { w.classList.remove('on'); w.classList.add('done'); }, 380); }
+      if (htStep === wells.length + 1) ht.classList.add('grown');
+      if (htStep === wells.length + 6) ht.classList.add('think');
+      if (htStep === wells.length + 22) { ht.classList.remove('grown', 'think'); wells.forEach(w => w.classList.remove('done', 'on')); htStep = -3; }
+      htStep++;
+    }
+    setTimeout(htTick, 140);
+  };
+  htTick();
+
+  // Debonding diagram: probe lifts, force traces its peak, the bottom view fingers
+  const probe = $('#probe'), neck = $('#neck'), curve = $('#curve'), dot = $('#dot'), mfs = $$('#dia-deb .mf');
+  const debHost = $('#dia-deb').closest('[data-play]');
+  const cl = curve.getTotalLength();
+  const debAt = (p) => {
+    const lift = p < 0.85 ? Math.min(1, p / 0.7) : 1 - (p - 0.85) / 0.15;
+    probe.style.transform = `translateY(${-24 * lift}px)`;
+    const neckOn = p < 0.62 ? Math.min(1, p / 0.55) : 0;
+    neck.style.transform = `scaleY(${neckOn})`;
+    const pt = curve.getPointAtLength(Math.min(1, p / 0.85) * cl);
+    dot.setAttribute('cx', pt.x.toFixed(1)); dot.setAttribute('cy', pt.y.toFixed(1));
+    const f = p < 0.22 ? 0 : p < 0.45 ? 1 : 2;
+    mfs.forEach((m, i) => m.setAttribute('opacity', i === f ? 1 : 0));
+  };
+  if (reduce) debAt(0.42);
+  else {
+    let p0 = performance.now();
+    const loop = (now) => { if (debHost.classList.contains('play')) debAt(((now - p0) % 4200) / 4200); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+
+  // Highlight player
+  const times = { rigid: ['15 s', '31 s', '40 s', '60 s', '64 s', '66 s'], soft: ['21 s', '204 s', '247 s', '283 s', '287.0 s', '287.1 s'] };
+  const stepsBox = $('#pl-steps'), player = $('#player'), playBtn = $('#pl-play');
+  let frame = 0, playing = !reduce, timer = null;
+  const steps = times.rigid.map((_, i) => { const b = document.createElement('button'); b.className = 'pl-step'; b.type = 'button'; b.textContent = i + 1; b.setAttribute('aria-label', 'Frame ' + (i + 1)); b.addEventListener('click', () => { setPlaying(false); show(i); }); stepsBox.appendChild(b); return b; });
+  const show = (i) => {
+    frame = i;
+    $$('#stage-rigid img').forEach((im, k) => im.classList.toggle('on', k === i));
+    $$('#stage-soft img').forEach((im, k) => im.classList.toggle('on', k === i));
+    steps.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
+    $('#t-rigid').textContent = 't = ' + times.rigid[i]; $('#t-soft').textContent = 't = ' + times.soft[i];
+  };
+  const setPlaying = (on) => {
+    playing = on;
+    playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    playBtn.innerHTML = on ? '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1"/><rect x="8.5" y="1" width="3.5" height="12" rx="1"/></svg>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5 L12.5 7 L3 12.5 Z"/></svg>';
+  };
+  playBtn.addEventListener('click', () => setPlaying(!playing));
+  setPlaying(playing); show(0);
+  timer = setInterval(() => { if (playing && player.classList.contains('play')) show((frame + 1) % 6); }, 1400);
+
+  // Publications
+  const pubs = [
+    { year: 2026, type: 'Article', title: 'A Layer-Based Model for Frictional Sliding of Pillar Arrays', au: ['J. Kaur', 'X. Xiao', 'P. Karnal', 'C.-Y. Hui', 'A. Jagota'], venue: 'Langmuir', vol: '42(7), 5440–5451', doi: '10.1021/acs.langmuir.5c05261', cite: 'Kaur, J.; Xiao, X.; Karnal, P.; Hui, C.-Y.; Jagota, A. A Layer-Based Model for Frictional Sliding of Pillar Arrays. Langmuir 2026, 42 (7), 5440–5451. https://doi.org/10.1021/acs.langmuir.5c05261' },
+    { year: 2023, type: 'Article', title: 'Interface Stabilization in Adhesion Caused by Elastohydrodynamic Deformation', au: ['P. Karnal', 'Y. Wang', 'A. Jha', 'S. Gryska', 'C. Barrios', 'J. Frechette'], venue: 'Physical Review Letters', vol: '131(13), 138201', doi: '10.1103/PhysRevLett.131.138201', cite: 'Karnal, P.; Wang, Y.; Jha, A.; Gryska, S.; Barrios, C.; Frechette, J. Interface Stabilization in Adhesion Caused by Elastohydrodynamic Deformation. Phys. Rev. Lett. 2023, 131 (13), 138201. https://doi.org/10.1103/PhysRevLett.131.138201' },
+    { year: 2023, type: 'Article', title: 'Slicing of a soft solid', au: ['M. Li*', 'P. Karnal*', 'Y. Lu*', 'C.-Y. Hui', 'A. Jagota'], venue: 'The Journal of Chemical Physics', vol: '159(11), 114704', doi: '10.1063/5.0160570', cite: 'Li, M.; Karnal, P.; Lu, Y.; Hui, C.-Y.; Jagota, A. Slicing of a Soft Solid. J. Chem. Phys. 2023, 159 (11), 114704. https://doi.org/10.1063/5.0160570' },
+    { year: 2023, type: 'Article', title: 'Cooperative Tridentate Hydrogen-Bonding Interactions Enable Strong Underwater Adhesion', au: ['Z. D. Lamberty', 'N. T. Tran', 'C. D. van Engers', 'P. Karnal', 'D. B. Knorr Jr.', 'J. Frechette'], venue: 'ACS Applied Materials & Interfaces', vol: '15(29), 35720–35731', doi: '10.1021/acsami.3c06545', cite: 'Lamberty, Z. D.; Tran, N. T.; van Engers, C. D.; Karnal, P.; Knorr, D. B., Jr.; Frechette, J. Cooperative Tridentate Hydrogen-Bonding Interactions Enable Strong Underwater Adhesion. ACS Appl. Mater. Interfaces 2023, 15 (29), 35720–35731. https://doi.org/10.1021/acsami.3c06545' },
+    { year: 2022, type: 'Article', title: 'Adhesion of fluid infused silicone elastomer to glass', au: ['A. Jha', 'P. Karnal', 'J. Frechette'], venue: 'Soft Matter', vol: '18(39), 7579–7592', doi: '10.1039/D2SM00875K', cite: 'Jha, A.; Karnal, P.; Frechette, J. Adhesion of Fluid Infused Silicone Elastomer to Glass. Soft Matter 2022, 18 (39), 7579–7592. https://doi.org/10.1039/D2SM00875K' },
+    { year: 2021, type: 'Thesis', title: 'Adhesion of a viscoelastic polymer to wet or compliant substrates', au: ['P. Karnal'], venue: 'PhD thesis, Johns Hopkins University', vol: '', doi: '', cite: 'Karnal, P. Adhesion of a Viscoelastic Polymer to Wet or Compliant Substrates. PhD Thesis, Johns Hopkins University, 2021.' },
+    { year: 2019, type: 'Article', title: 'Contribution of Surface Energy to pH-Dependent Underwater Adhesion of an Acrylic Pressure-Sensitive Adhesive', au: ['P. Karnal', 'A. Jha', 'H. Wen', 'S. Gryska', 'C. Barrios', 'J. Frechette'], venue: 'Langmuir', vol: '35(15), 5151–5161', doi: '10.1021/acs.langmuir.9b00120', cite: 'Karnal, P.; Jha, A.; Wen, H.; Gryska, S.; Barrios, C.; Frechette, J. Contribution of Surface Energy to pH-Dependent Underwater Adhesion of an Acrylic Pressure-Sensitive Adhesive. Langmuir 2019, 35 (15), 5151–5161. https://doi.org/10.1021/acs.langmuir.9b00120' },
+    { year: 2019, type: 'Article', title: 'Design of bypass-simulated moving bed chromatography for reduced purity requirements', au: ['R. T. Maruyama', 'P. Karnal', 'T. Sainio', 'A. Rajendran'], venue: 'Chemical Engineering Science', vol: '205, 401–413', doi: '10.1016/j.ces.2019.05.003', cite: 'Maruyama, R. T.; Karnal, P.; Sainio, T.; Rajendran, A. Design of Bypass-Simulated Moving Bed Chromatography for Reduced Purity Requirements. Chem. Eng. Sci. 2019, 205, 401–413. https://doi.org/10.1016/j.ces.2019.05.003' },
+    { year: 2018, type: 'Review', title: "A review of Winkler's foundation and its profound influence on adhesion and soft matter applications", au: ['D. A. Dillard', 'B. Mukherjee', 'P. Karnal', 'R. C. Batra', 'J. Frechette'], venue: 'Soft Matter', vol: '14(19), 3669–3683', doi: '10.1039/C7SM02062G', cite: "Dillard, D. A.; Mukherjee, B.; Karnal, P.; Batra, R. C.; Frechette, J. A Review of Winkler's Foundation and Its Profound Influence on Adhesion and Soft Matter Applications. Soft Matter 2018, 14 (19), 3669–3683. https://doi.org/10.1039/C7SM02062G" },
+    { year: 2017, type: 'Article', title: 'Importance of Substrate Functionality on the Adhesion and Debonding of a Pressure-Sensitive Adhesive under Water', au: ['P. Karnal', 'P. Roberts', 'S. Gryska', 'C. King', 'C. Barrios', 'J. Frechette'], venue: 'ACS Applied Materials & Interfaces', vol: '9(48), 42344–42353', doi: '10.1021/acsami.7b13984', cite: 'Karnal, P.; Roberts, P.; Gryska, S.; King, C.; Barrios, C.; Frechette, J. Importance of Substrate Functionality on the Adhesion and Debonding of a Pressure-Sensitive Adhesive under Water. ACS Appl. Mater. Interfaces 2017, 9 (48), 42344–42353. https://doi.org/10.1021/acsami.7b13984' },
+  ];
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const auHtml = (au) => au.map(a => a.startsWith('P. Karnal') ? '<b>' + esc(a) + '</b>' : esc(a)).join(', ');
+  const types = ['All', 'Article', 'Review', 'Thesis'], labels = { All: 'All', Article: 'Articles', Review: 'Review', Thesis: 'Thesis' };
+  let current = 'All';
+  const fBox = $('#filters');
+  types.forEach(t => {
+    const n = t === 'All' ? pubs.length : pubs.filter(p => p.type === t).length;
+    const b = document.createElement('button'); b.className = 'filter'; b.type = 'button'; b.dataset.t = t;
+    b.innerHTML = esc(labels[t]) + '<span>' + n + '</span>';
+    b.addEventListener('click', () => { current = t; render(); });
+    fBox.appendChild(b);
+  });
+  const render = () => {
+    $$('.filter').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === current)));
+    const list = pubs.filter(p => current === 'All' || p.type === current);
+    const years = [...new Set(list.map(p => p.year))];
+    $('#ylist').innerHTML = years.map(y => '<div class="yg"><h4>' + y + '</h4><div>' + list.filter(p => p.year === y).map((p, i) => {
+      const titleHtml = p.doi ? '<a href="https://doi.org/' + esc(p.doi) + '">' + esc(p.title) + '</a>' : esc(p.title);
+      return '<article class="pub" style="animation-delay:' + (i * 0.05) + 's"><div><h5>' + titleHtml + '</h5><p class="au">' + auHtml(p.au) + '</p><p class="ve"><i>' + esc(p.venue) + '</i>' + (p.vol ? ', ' + esc(p.vol) : '') + '</p></div>' +
+        '<div class="pub-side"><span class="tag">' + esc(p.type) + '</span><div class="pub-acts">' + (p.doi ? '<a class="mini" href="https://doi.org/' + esc(p.doi) + '">DOI &#8599;</a>' : '') + '<button class="mini cite" type="button" data-cite="' + esc(p.cite) + '">Cite</button></div></div></article>';
+    }).join('') + '</div></div>').join('');
+  };
+  render();
+  const copy = async (text, btn, done) => {
+    const was = btn.textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = done; }
+    catch (e) { btn.textContent = 'Copy failed'; }
+    setTimeout(() => { btn.textContent = was; }, 1600);
+  };
+  $('#ylist').addEventListener('click', (e) => { const b = e.target.closest('.cite'); if (b) copy(b.dataset.cite, b, 'Copied'); });
+  const cb = $('#copy-email'), cbt = cb.querySelector('span');
+  cb.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(cb.dataset.email); cb.classList.add('done'); cbt.textContent = 'Copied'; }
+    catch (e) { cbt.textContent = 'Copy failed'; }
+    setTimeout(() => { cb.classList.remove('done'); cbt.textContent = 'Copy address'; }, 1800);
+  });
+}
+</script>
+</body>
+</html>

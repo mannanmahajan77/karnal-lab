@@ -1,0 +1,75 @@
+# People. Only real people from the current site and from Mannan; CONFIRM roles, years and projects with Prof. Karnal.
+# Empty fields are hidden on the site, never shown as placeholders.
+
+pi:
+  name: Preetika Karnal
+  honorific: Dr.
+  title: Assistant Professor
+  department: Department of Chemical Engineering, IIT Indore
+  photo: assets/photos/preetika-karnal.png # 612 by 406; ask her for a larger portrait
+  photo_alt: Preetika Karnal seated at her desk.
+  bio: >-
+    Preetika Karnal is an Assistant Professor of Chemical Engineering at IIT
+    Indore, where she leads the Soft Materials and Interfaces Lab. Before
+    joining IIT Indore she was a postdoctoral associate at Lehigh University
+    with Professor Anand Jagota. She received her PhD in Chemical and
+    Biomolecular Engineering from Johns Hopkins University, advised by
+    Professor Joelle Frechette, and her B.Tech in Chemical Engineering from
+    IIT Bombay. Her work aims to develop sustainable materials efficiently.
+  career: # newest first; years to be added when she confirms them
+    - role: Assistant Professor, Department of Chemical Engineering
+      place: IIT Indore
+      years: ""
+    - role: Postdoctoral Associate
+      place: Lehigh University
+      with: Anand Jagota
+      with_link: https://wordpress.lehigh.edu/anj6/
+      years: ""
+    - role: PhD, Chemical and Biomolecular Engineering
+      place: Johns Hopkins University
+      with: Joelle Frechette
+      with_link: https://frechettelab.com/
+      years: "2021" # thesis year on OpenAlex
+    - role: B.Tech, Chemical Engineering
+      place: IIT Bombay
+      years: ""
+  links: [google_scholar, orcid, linkedin] # keys from site.yaml links; no X
+  cv: "" # CONFIRM: CV PDF
+
+members: # current members, in this order on the site
+  - name: Prince Kumar
+    role: Project student
+    group: ""
+    project: ""
+    years: ""
+    photo: ""
+    links: {}
+  - name: Mannan Mahajan
+    role: B.Tech project student # CONFIRM
+    group: undergraduate
+    project: "" # CONFIRM project title
+    years: ""
+    photo: assets/photos/mannan-mahajan.png # 800 by 800; the home page uses a 4:5 crop
+    links: {}
+  - name: Vedika Butle
+    role: Project student
+    group: undergraduate
+    project: "" # CONFIRM project title
+    years: ""
+    photo: ""
+    links: {}
+
+past:
+  - name: Harsh Gorade
+    role: Summer research intern
+    years: "2025"
+    project: Conceptual design of a peeling apparatus using CAD tools # current site reads "a peeling apparatus with in-situ using CAD tools"; CONFIRM the missing word
+  - name: Kushan Gelani
+    role: Summer research intern
+    years: "2025" # CONFIRM: the current site gives no date
+    project: Exploratory study of viscous fingering in Hele-Shaw flow using ANSYS
+
+group_photo:
+  src: assets/photos/group-photo.png
+  alt: Preetika Karnal standing with two students on a paved campus plaza.
+  caption: "" # CONFIRM names, left to right

@@ -1,0 +1,67 @@
+# Lab-wide settings. Everything here appears on the site.
+# Lines marked CONFIRM are drafts to check with Prof. Karnal before launch.
+
+name: Soft Materials and Interfaces Lab
+short_name: Karnal Lab
+pi_name: Preetika Karnal
+institute: Indian Institute of Technology Indore
+institute_short: IIT Indore
+department: Department of Chemical Engineering
+
+hero_line: Engineering interfaces for sustainability. # her own phrase from the current site; CONFIRM
+summary: >- # CONFIRM
+  We study how soft polymers stick, slide and come apart, then use
+  high-throughput experiments and data to design adhesives and plastics that
+  can be reused and recycled.
+recruiting: The lab is looking for motivated students for projects and PhD positions.
+
+contact:
+  email: karnal@iiti.ac.in # confirmed by Mannan, Dec 2026
+  office: "" # CONFIRM office room number
+  lab: "" # CONFIRM lab room number
+  address:
+    - Department of Chemical Engineering
+    - Indian Institute of Technology Indore
+    - Khandwa Road, Simrol
+    - Indore, Madhya Pradesh 453552
+    - India
+  map_query: Indian Institute of Technology Indore, Simrol
+
+links:
+  google_scholar: https://scholar.google.com/citations?user=csVZYykAAAAJ&hl=en
+  orcid: https://orcid.org/0000-0003-3778-1464
+  linkedin: https://www.linkedin.com/in/pkarnal
+  institute: https://www.iiti.ac.in/
+  un_sdgs: https://sdgs.un.org/goals
+
+nav:
+  - label: Research
+    href: /research
+  - label: People
+    href: /people
+  - label: Publications
+    href: /publications
+  - label: News
+    href: /news
+  - label: Join
+    href: /join
+
+join:
+  intro: The lab is looking for motivated students for projects and PhD positions.
+  positions:
+    - title: PhD
+      heading: Doctoral research
+      text: >- # CONFIRM
+        PhD students join through IIT Indore's PhD admissions. If our research
+        interests you, write to Prof. Karnal before you apply.
+    - title: Projects
+      heading: B.Tech projects and summer research
+      text: >- # CONFIRM
+        Undergraduate projects on any of our three research threads:
+        data-driven materials, polymer recycling, and adhesion and reuse.
+  how_to_apply: >- # CONFIRM
+    Email Prof. Karnal your CV, your transcript and a short note on which
+    research thread interests you and why.
+  mail_subject: Joining the Soft Materials and Interfaces Lab
+
+old_site: https://sites.google.com/view/preetika-karnal/home

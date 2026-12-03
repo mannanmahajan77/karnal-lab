@@ -1,0 +1,79 @@
+# Research programme. Text is adapted from the current site into third person; CONFIRM wording with Prof. Karnal.
+# Figures come from the old site (run scripts/fetch-legacy-figures.sh). The old site shows the recycling and
+# high-throughput figures under each other's headings; they are paired correctly here.
+
+umbrella:
+  title: Engineering interfaces for sustainability
+  summary: >-
+    The UN's 17 Sustainable Development Goals have pushed materials research
+    toward polymers that perform well and can be made, reused and recycled
+    responsibly. We tackle that at the interface, bringing five tools to one
+    goal: surface energetics, chemistry, 3D printing, machine learning and
+    physical forces.
+  figure:
+    src: assets/figures/approach.png
+    alt: >-
+      Diagram with sustainability at the centre, surrounded by five areas:
+      surface energetics, chemistry, 3D printing, machine learning and
+      physical forces.
+    caption: The lab's approach, with five tools organised around one goal.
+  link:
+    label: UN Sustainable Development Goals
+    href: https://sdgs.un.org/goals
+
+threads:
+  - slug: high-throughput-testing
+    title: High-throughput testing for data-driven materials development
+    label: Data-driven materials
+    question: Can experiments run fast enough to feed machine learning?
+    short: Experiments fast enough to give machine learning the data it lacks.
+    summary: >-
+      Machine learning could speed up how new materials are developed, but
+      there is too little experimental data to train it. We are building
+      high-throughput experiments that generate that data, so more sustainable
+      polymers can be designed faster.
+    figure:
+      src: assets/figures/high-throughput.png
+      alt: >-
+        Schematic in which experimental parameters, material properties and
+        surface properties feed an array of tests, and the results are used to
+        evaluate performance with a neural network.
+      caption: From experimental parameters to measured performance to a trained model.
+    related: []
+
+  - slug: mechanical-forces-recycling
+    title: Mechanical forces in polymer recycling
+    label: Polymer recycling
+    question: Does a recycled polymer keep its strength?
+    short: How cutting and remolding change a polymer's structure and strength.
+    summary: >-
+      Polymers are often cut and remolded before they are repolymerised and
+      used again, and they can lose strength along the way. We study how this
+      mechanical processing changes a polymer's structure and properties, so
+      recycled material keeps its quality.
+    figure:
+      src: assets/figures/recycling.png
+      alt: >-
+        Schematic of mechanical recycling in which a blade cuts a polymer and
+        two blocks are remolded into one.
+      caption: Mechanical recycling, from cutting to remolding.
+    related: [li-2023-jcp] # suggested; CONFIRM
+
+  - slug: debonding-reusability
+    title: Predicting polymer reusability through debonding
+    label: Adhesion and reuse
+    question: Can we predict when an adhesive can be reused?
+    short: How sustainably sourced adhesives let go, and what that says about reuse.
+    summary: >-
+      Adhesives made from sustainably sourced polymers would help meet
+      sustainability goals, but how these materials debond is still not well
+      understood. We measure the forces and instabilities as an adhesive lets
+      go, to predict how well it can be reused.
+    figure:
+      src: assets/figures/debonding.png
+      alt: >-
+        A soft probe pulled from an adhesive layer, a plot of force rising and
+        falling over time, a sketch of the contact geometry, and two micrographs
+        of the contact zone showing fingering instabilities.
+      caption: Forces and instabilities as a soft probe debonds.
+    related: [karnal-2023-prl, karnal-2017-acsami, karnal-2019-langmuir, jha-2022-softmatter] # suggested; CONFIRM
