@@ -1,0 +1,68 @@
+---
+// High-throughput loop: inputs feed a plate of tests, wells fill, bars grow, the model lights up, then it resets.
+// Animates only while its thread is on screen; under reduced motion it shows the finished state.
+import './diagram.css';
+const wells = Array.from({ length: 24 }, (_, i) => ({ x: 171.5 + (i % 4) * 21, y: 57.5 + Math.floor(i / 4) * 21 }));
+const layers: [number, number[]][] = [[410, [92, 117, 142]], [438, [80, 104, 128, 152]], [466, [104, 128]]];
+const edges = [0, 1].flatMap((l) => layers[l]![1].flatMap((y1) => layers[l + 1]![1].map((y2) => ({ x1: layers[l]![0], y1, x2: layers[l + 1]![0], y2 }))));
+---
+<svg class="dia ht" viewBox="0 0 480 250" role="img" aria-label="Experimental parameters, material properties and surface properties feed an array of high-throughput tests; measured performance trains a machine-learning model.">
+  <defs><marker id="ah1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15232B" /></marker></defs>
+  <g class="chip"><rect x="8" y="38" width="118" height="46" rx="9" /><text x="67" y="57">Experimental</text><text x="67" y="74">parameters</text></g>
+  <g class="chip"><rect x="8" y="94" width="118" height="46" rx="9" /><text x="67" y="113">Material</text><text x="67" y="130">properties</text></g>
+  <g class="chip"><rect x="8" y="150" width="118" height="46" rx="9" /><text x="67" y="169">Surface</text><text x="67" y="186">properties</text></g>
+  <path class="flow" d="M132 117 H150" marker-end="url(#ah1)" />
+  <rect class="frame" x="158" y="40" width="104" height="154" rx="10" />
+  <g>{wells.map((w) => <rect class="well" x={w.x} y={w.y} width="14" height="14" rx="2" />)}</g>
+  <path class="flow" d="M268 117 H288" marker-end="url(#ah1)" />
+  <rect class="frame" x="296" y="62" width="76" height="110" rx="10" />
+  <line x1="304" y1="160.5" x2="364" y2="160.5" stroke="#15232B" stroke-width="1" />
+  <rect class="bar" x="305" y="120" width="10" height="40" rx="1.5" />
+  <rect class="bar" x="321" y="94" width="10" height="66" rx="1.5" />
+  <rect class="bar" x="337" y="110" width="10" height="50" rx="1.5" />
+  <rect class="bar best" x="353" y="80" width="10" height="80" rx="1.5" />
+  <path class="flow" d="M378 117 H398" marker-end="url(#ah1)" />
+  <g>
+    {edges.map((e) => <line class="edge" {...e} />)}
+    {layers.map(([x, ys], li) => ys.map((y) => <circle class:list={['neuron', { out: li === 2 }]} cx={x} cy={y} r="5.5" />))}
+  </g>
+  <text class="cap" x="67" y="230">Inputs</text>
+  <text class="cap" x="210" y="230">Tests</text>
+  <text class="cap" x="334" y="230">Performance</text>
+  <text class="cap" x="438" y="230">Model</text>
+</svg>
+
+<script>
+  import { reduceMotion } from '../../scripts/motion';
+  document.querySelectorAll<SVGSVGElement>('svg.dia.ht').forEach((ht) => {
+    const wells = [...ht.querySelectorAll('.well')];
+    const host = ht.closest('[data-play]') ?? ht;
+    if (reduceMotion()) { wells.forEach((w) => w.classList.add('done')); ht.classList.add('grown', 'think'); return; }
+    let step = 0;
+    const tick = () => {
+      if (host.classList.contains('play')) {
+        const w = wells[step];
+        if (w) { w.classList.add('on'); setTimeout(() => { w.classList.remove('on'); w.classList.add('done'); }, 380); }
+        if (step === wells.length + 1) ht.classList.add('grown');
+        if (step === wells.length + 6) ht.classList.add('think');
+        if (step === wells.length + 22) { ht.classList.remove('grown', 'think'); wells.forEach((x) => x.classList.remove('done', 'on')); step = -3; }
+        step++;
+      }
+      setTimeout(tick, 140);
+    };
+    tick();
+  });
+</script>
+
+<style>
+  .well { fill: var(--paper-2); transition: fill .35s ease }
+  .well:global(.on) { fill: var(--copper) }
+  .well:global(.done) { fill: var(--sand-2) }
+  .bar { fill: var(--lagoon); transform-box: fill-box; transform-origin: bottom; transform: scaleY(.06); transition: transform .7s cubic-bezier(.2, .8, .2, 1) }
+  .bar.best { fill: var(--ember) }
+  .dia:global(.grown) .bar { transform: none }
+  .edge { stroke: var(--muted); stroke-width: .9; opacity: .35; transition: opacity .4s }
+  .dia:global(.think) .edge { opacity: .85 }
+  .neuron { fill: var(--card); stroke: var(--ink); stroke-width: 1.2 }
+  .dia:global(.think) .neuron.out { fill: var(--ember); stroke: var(--ember) }
+</style>

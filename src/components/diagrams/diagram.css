@@ -1,0 +1,8 @@
+/* Shared look of the thread diagrams (SVG inside a sand specimen card). */
+.dia { display: block; width: 100%; height: auto; overflow: visible }
+.dia text { font-family: var(--sans); fill: var(--ink) }
+.dia .cap { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; fill: var(--lagoon); text-anchor: middle }
+.dia .chip rect { fill: var(--card); stroke: var(--ink); stroke-width: 1 }
+.dia .chip text { font-size: 13px; font-weight: 600; text-anchor: middle }
+.dia .frame { fill: var(--card); stroke: var(--ink); stroke-width: 1 }
+.dia .flow { fill: none; stroke: var(--ink); stroke-width: 1.3 }

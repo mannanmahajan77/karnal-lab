@@ -1,0 +1,71 @@
+---
+// Debonding: the probe lifts, the force curve is traced, and the bottom view (real frames from
+// Karnal et al., PRL 2023, Fig. 3, rigid probe) fingers. Under reduced motion it holds the peak.
+import { getImage } from 'astro:assets';
+import './diagram.css';
+import { getHighlight } from '../../lib/content';
+import { requireImg } from '../../lib/images';
+
+const hl = await getHighlight();
+const rigid = hl.probes.find((p) => p.key === 'rigid') ?? hl.probes[0]!;
+const frames = await Promise.all(rigid.frames.slice(0, 3).map((f) => getImage({ src: requireImg(f.src), width: 268, format: 'webp' })));
+---
+<svg class="dia deb" viewBox="0 0 480 250" role="img" aria-label="A probe is pulled away from an adhesive film; the force rises to a peak and falls; seen from below, air fingers into the adhesive.">
+  <defs>
+    <marker id="ah3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15232B" /></marker>
+    <clipPath id="micro"><rect x="338" y="58" width="134" height="132" rx="7" /></clipPath>
+  </defs>
+  <rect x="8" y="186" width="142" height="7" rx="2" fill="#15232B" />
+  <rect x="8" y="176" width="142" height="10" fill="#E6C7A1" />
+  <rect class="neck" x="67" y="150" width="24" height="26" fill="#E6C7A1" />
+  <g class="probe">
+    <rect x="73" y="62" width="12" height="60" fill="#15232B" />
+    <path d="M51 120 V148 a28 28 0 0 0 56 0 V120 Z" fill="#C4432F" />
+  </g>
+  <path d="M120 70 V40" fill="none" stroke="#15232B" stroke-width="1.3" marker-end="url(#ah3)" />
+  <text x="128" y="54" font-size="12" font-weight="600">Pull</text>
+  <path d="M178 196 H312" stroke="#15232B" stroke-width="1" />
+  <path d="M178 196 V64" stroke="#15232B" stroke-width="1" />
+  <path class="curve" d="M182 192 C 206 190, 218 94, 238 86 S 262 176, 310 186" fill="none" stroke="#15232B" stroke-width="1.8" />
+  <circle class="dot" cx="182" cy="192" r="5.5" fill="#C4432F" />
+  <text x="186" y="74" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="#626E75">force</text>
+  <text x="310" y="212" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="#626E75" text-anchor="end">time</text>
+  <g clip-path="url(#micro)">
+    {frames.map((f, i) => <image class="mf" href={f.src} x="338" y="58" width="134" height="132" preserveAspectRatio="xMidYMid slice" opacity={i === 0 ? 1 : 0} />)}
+  </g>
+  <rect x="338" y="58" width="134" height="132" rx="7" fill="none" stroke="#15232B" stroke-width="1" />
+  <text class="cap" x="79" y="230">Side view</text>
+  <text class="cap" x="245" y="230">Force</text>
+  <text class="cap" x="405" y="230">Bottom view</text>
+</svg>
+
+<script>
+  import { reduceMotion } from '../../scripts/motion';
+  document.querySelectorAll<SVGSVGElement>('svg.dia.deb').forEach((svg) => {
+    const probe = svg.querySelector<SVGGElement>('.probe')!;
+    const neck = svg.querySelector<SVGRectElement>('.neck')!;
+    const curve = svg.querySelector<SVGPathElement>('.curve')!;
+    const dot = svg.querySelector<SVGCircleElement>('.dot')!;
+    const mfs = [...svg.querySelectorAll('.mf')];
+    const host = svg.closest('[data-play]') ?? svg;
+    const len = curve.getTotalLength();
+    const at = (p: number) => {
+      const lift = p < 0.85 ? Math.min(1, p / 0.7) : 1 - (p - 0.85) / 0.15;
+      probe.style.transform = `translateY(${-24 * lift}px)`;
+      neck.style.transform = `scaleY(${p < 0.62 ? Math.min(1, p / 0.55) : 0})`;
+      const pt = curve.getPointAtLength(Math.min(1, p / 0.85) * len);
+      dot.setAttribute('cx', pt.x.toFixed(1)); dot.setAttribute('cy', pt.y.toFixed(1));
+      const f = p < 0.22 ? 0 : p < 0.45 ? 1 : 2;
+      mfs.forEach((m, i) => m.setAttribute('opacity', i === f ? '1' : '0'));
+    };
+    if (reduceMotion()) { at(0.42); return; }
+    at(0);
+    const p0 = performance.now();
+    const loop = (now: number) => { if (host.classList.contains('play')) at(((now - p0) % 4200) / 4200); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+</script>
+
+<style>
+  .neck { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0) }
+</style>

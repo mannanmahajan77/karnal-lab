@@ -1,0 +1,48 @@
+---
+// Principal investigator: name, role, card portrait and bio, profile links, and the career path card.
+import { Image } from 'astro:assets';
+import { getPeople, getSite, linkLabel } from '../../lib/content';
+import { requireImg } from '../../lib/images';
+const site = await getSite();
+const { pi } = await getPeople();
+const card = requireImg(pi.photo_card);
+const profiles = pi.links.flatMap((key) => (site.links[key] ? [{ label: linkLabel[key] ?? key, href: site.links[key] }] : []));
+const path = [...pi.career].reverse(); // oldest first
+---
+<section class="sec" id="pi" aria-labelledby="pi-title">
+  <div class="wrap pi">
+    <div>
+      <span class="label">Principal investigator</span>
+      <h2 class="h2" id="pi-title">{pi.honorific} {pi.name}</h2>
+      <p class="pi-role">{pi.title}, {pi.department}</p>
+      <div class="pi-intro">
+        <Image src={card} width={card.width} alt={`Portrait of ${pi.honorific} ${pi.name}.`} />
+        <p>{pi.bio}</p>
+      </div>
+      {profiles.length > 0 && <div class="profiles">{profiles.map((p) => <a href={p.href}>{p.label} <span aria-hidden="true">&#8599;</span></a>)}</div>}
+    </div>
+    <ol class="path" aria-label="Career path">
+      {path.map((c, i) => <li><span aria-hidden="true">{i + 1}</span><div><b>{c.place}</b><p>{c.summary || c.role}</p></div></li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .pi { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: start }
+  .pi-intro { display: flex; gap: 28px; align-items: flex-start; margin-top: 30px }
+  .pi-intro :global(img) { width: 150px; flex: none; border-radius: 4px; aspect-ratio: 220/275; object-fit: cover }
+  .pi-intro p { margin: 0; color: var(--ink-2); font-size: 17.5px }
+  .pi-role { font: 500 12px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 16px 0 0 }
+  .profiles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px }
+  .profiles a { height: 42px; padding: 0 16px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); display: inline-flex; align-items: center; gap: 4px; font: 600 14px/1 var(--sans); text-decoration: none }
+  .profiles a:hover { border-color: var(--ink) }
+  .path { position: relative; margin: 0; padding: 28px 28px 8px; list-style: none; background: var(--sand); border-radius: 6px }
+  .path::before { content: ''; position: absolute; left: 47px; top: 44px; bottom: 52px; width: 1px; background: var(--sand-2) }
+  .path li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding-bottom: 26px }
+  .path li > span { position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; background: var(--card); border: 1px solid var(--lagoon); display: grid; place-items: center; font: 500 13px/1 var(--mono); color: var(--lagoon) }
+  .path li:last-child > span { background: var(--ember); border-color: var(--ember); color: #fff }
+  .path b { display: block; font: 400 21px/1.2 var(--serif); margin-top: 2px }
+  .path p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2) }
+  @media (max-width: 900px) { .pi { grid-template-columns: 1fr; gap: 40px } }
+  @media (max-width: 600px) { .pi-intro { flex-direction: column } }
+</style>

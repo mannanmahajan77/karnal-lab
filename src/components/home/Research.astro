@@ -1,0 +1,30 @@
+---
+import Thread from './Thread.astro';
+import { getHighlight, getPublications, getResearch, getSite } from '../../lib/content';
+const site = await getSite();
+const { threads } = await getResearch();
+const pubs = await getPublications();
+const hl = await getHighlight();
+// Mosaic corner and seed per panel, as in the reference.
+const mosaics = [{ corner: 'bl', seed: 3 }, { corner: 'tr', seed: 7 }, { corner: 'br', seed: 5 }];
+---
+<section class="sec tight" id="research" aria-labelledby="research-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="label">Research</span>
+        <h2 class="h2" id="research-title">{site.home.research.heading}</h2>
+      </div>
+      {site.home.research.intro && <p class="intro">{site.home.research.intro}</p>}
+    </div>
+    <div class="threads">
+      {threads.map((t, i) => {
+        const ids = t.related.map((r) => r.id);
+        const relId = ids.includes(hl.publication.id) ? hl.publication.id : ids[0];
+        return (
+          <Thread thread={t} flip={i % 2 === 1} mosaic={mosaics[i % 3]!} related={pubs.find((p) => p.id === relId)} relatedIsHighlight={relId === hl.publication.id} />
+        );
+      })}
+    </div>
+  </div>
+</section>

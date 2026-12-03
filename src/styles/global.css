@@ -64,6 +64,7 @@ button { font: inherit; color: inherit }
 .sec { padding: 120px 0 }
 .sec-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: end; margin-bottom: 56px }
 .sec-head .intro { margin: 0 }
+.sec.tight { padding-top: 40px }
 .page-head { padding: 72px 0 56px }
 
 @media (max-width: 900px) {

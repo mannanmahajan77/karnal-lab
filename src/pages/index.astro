@@ -1,109 +1,40 @@
 ---
-// Home. Phase 1 lays out the sections in order with real content; phase 2 ports the reference design
-// (underline, portrait, credentials, journals, approach wheel, diagrams, highlight player, paper cards).
+// Home: the whole story in one long page, ported from reference/homepage/index.html.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ThreadList from '../components/ThreadList.astro';
-import PublicationList from '../components/PublicationList.astro';
+import Mosaic from '../components/Mosaic.astro';
+import Hero from '../components/home/Hero.astro';
+import Approach from '../components/home/Approach.astro';
+import Research from '../components/home/Research.astro';
+import Highlight from '../components/home/Highlight.astro';
+import PI from '../components/home/PI.astro';
+import Publications from '../components/home/Publications.astro';
+import People from '../components/home/People.astro';
 import NewsList from '../components/NewsList.astro';
 import JoinPanel from '../components/JoinPanel.astro';
-import Authors from '../components/Authors.astro';
-import { getNews, getPeople, getPublications, getSite, volumeLine } from '../lib/content';
-
+import { getNews, getSite } from '../lib/content';
 const site = await getSite();
-const people = await getPeople();
-const pubs = await getPublications();
 const news = await getNews();
-const highlight = pubs.find((p) => p.id === 'karnal-2023-prl');
-const featured = pubs.filter((p) => p.featured);
 ---
-<BaseLayout home description={site.summary}>
-  <section class="wrap hero" aria-labelledby="hero-title">
-    <div class="kicker">
-      <span class="label">{site.name}</span>
-      <small>{site.department}, {site.institute_short}</small>
-    </div>
-    <h1 class="h1" id="hero-title">{site.hero_line}</h1>
-    <p class="lede">{site.summary}</p>
-    <div class="actions">
-      <a class="btn solid" href="#research">Explore our research</a>
-      <a class="btn ghost" href="#publications">Read our papers</a>
-    </div>
-  </section>
-
-  <section class="sec" id="research" aria-labelledby="research-title">
+<BaseLayout home description={`The ${site.name} at ${site.institute_short} studies how soft polymers stick, slide and come apart, and designs adhesives and plastics that can be reused and recycled.`}>
+  <Mosaic />
+  <Hero />
+  <Approach />
+  <Research />
+  <Highlight />
+  <PI />
+  <Publications />
+  <People />
+  <section class="sec tight" id="news" aria-labelledby="news-title">
     <div class="wrap">
       <div class="sec-head">
-        <div><span class="label">Research</span><h2 class="h2" id="research-title">Three questions we are working on.</h2></div>
-      </div>
-      <ThreadList headingLevel={3} />
-    </div>
-  </section>
-
-  {highlight && (
-    <section class="sec highlight" id="highlight" aria-labelledby="hl-title">
-      <div class="wrap">
-        <span class="label">Research highlight, {highlight.venue} {highlight.year}</span>
-        <h2 class="h2" id="hl-title">{highlight.title}</h2>
-        <p class="au"><Authors authors={highlight.authors} coFirst={highlight.co_first} />. <i>{highlight.venue}</i> {volumeLine(highlight)} ({highlight.year}).</p>
-        <div class="actions">
-          {highlight.doi && <a class="btn solid" href={`https://doi.org/${highlight.doi}`}>Read the paper</a>}
-          {highlight.preprint && <a class="btn ghost" href={highlight.preprint}>Preprint on arXiv</a>}
+        <div>
+          <span class="label">News</span>
+          <h2 class="h2" id="news-title">{site.home.news.heading}</h2>
         </div>
+        {site.home.news.intro && <p class="intro">{site.home.news.intro}</p>}
       </div>
-    </section>
-  )}
-
-  <section class="sec" id="publications" aria-labelledby="pub-title">
-    <div class="wrap">
-      <div class="sec-head">
-        <div><span class="label">Publications</span><h2 class="h2" id="pub-title">Selected papers</h2></div>
-        <p class="intro"><a class="link" href="/publications">All {pubs.length} publications</a></p>
-      </div>
-      <PublicationList pubs={featured} headingLevel={3} />
-    </div>
-  </section>
-
-  <section class="sec" id="people" aria-labelledby="people-title">
-    <div class="wrap">
-      <div class="sec-head">
-        <div><span class="label">People</span><h2 class="h2" id="people-title">The team</h2></div>
-        <p class="intro"><a class="link" href="/people">Meet the group</a></p>
-      </div>
-      <ul class="names">
-        <li><b>{people.pi.honorific} {people.pi.name}</b><span>Principal investigator</span></li>
-        {people.members.map((m) => <li><b>{m.name}</b>{m.role && <span>{m.role}</span>}</li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="sec" id="news" aria-labelledby="news-title">
-    <div class="wrap">
-      <div class="sec-head"><div><span class="label">News</span><h2 class="h2" id="news-title">Lab news</h2></div></div>
       <NewsList items={news.slice(0, 5)} />
     </div>
   </section>
-
   <JoinPanel />
 </BaseLayout>
-
-<style>
-  .hero { padding-top: 64px; padding-bottom: 72px; max-width: var(--wrap) }
-  .kicker { display: flex; flex-direction: column; gap: 8px }
-  .kicker small { font: 400 14px/1.4 var(--sans); color: var(--muted) }
-  .h1 { max-width: 11em }
-  .lede { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.6; color: var(--ink-2); max-width: 31em; margin: 0 0 38px }
-  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px }
-  .hero .actions { margin-top: 0 }
-  .sec + .sec, .hero + .sec { padding-top: 40px }
-  .highlight { background: var(--card); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding-bottom: 120px }
-  .sec.highlight { padding-top: 120px }
-  .highlight .h2 { max-width: 18em }
-  .au { margin: 22px 0 0; color: var(--ink-2); max-width: 44em }
-  .au :global(b) { font-weight: 600; color: var(--ink) }
-  .names { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink) }
-  .names li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--rule) }
-  .names b { font: 400 23px/1.2 var(--serif) }
-  .names span { font: 500 11.5px/1.45 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ember-text) }
-  @media (max-width: 900px) { .hero { padding-top: 36px } .sec.highlight { padding-top: 84px; padding-bottom: 84px } }
-  @media (max-width: 600px) { .names li { grid-template-columns: 1fr; gap: 6px } }
-</style>

@@ -9,6 +9,7 @@ institute_short: IIT Indore
 department: Department of Chemical Engineering
 
 hero_line: Engineering interfaces for sustainability. # her own phrase from the current site; CONFIRM
+hero_underline: interfaces # the word drawn with the ember interface line
 summary: >- # CONFIRM
   We study how soft polymers stick, slide and come apart, then use
   high-throughput experiments and data to design adhesives and plastics that
@@ -61,7 +62,10 @@ nav_cta:
   anchor: "#join"
 
 join:
-  intro: The lab is looking for motivated students for projects and PhD positions.
+  heading: We are looking for motivated students.
+  intro: Projects and PhD positions in adhesion, polymer recycling and data-driven materials development.
+  card_title: PhD and project students # the "now recruiting" card on the hero portrait
+  card_link: How to join the lab
   positions:
     - title: PhD
       heading: Doctoral research
@@ -77,5 +81,24 @@ join:
     Email Prof. Karnal your CV, your transcript and a short note on which
     research thread interests you and why.
   mail_subject: Joining the Soft Materials and Interfaces Lab
+
+# Home page section copy not covered by the other files.
+# {count} and {first_year} are filled from publications.yaml.
+home:
+  research:
+    heading: Three questions we are working on.
+    intro: >-
+      Each line of work asks how a polymer behaves at an interface, then uses
+      the answer to make materials last longer or come back for another use.
+  publications:
+    heading: Selected papers
+    intro: >-
+      {count} publications since {first_year}, from underwater adhesion to the
+      mechanics of slicing and sliding soft solids.
+  people:
+    heading: The team
+    intro: The lab is based in IIT Indore's Department of Chemical Engineering, and it is growing.
+  news:
+    heading: Lab news
 
 old_site: https://sites.google.com/view/preetika-karnal/home

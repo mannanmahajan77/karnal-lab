@@ -19,7 +19,22 @@ umbrella:
     caption: The lab's approach, with five tools organised around one goal.
   link:
     label: UN Sustainable Development Goals
+    short_label: The 17 goals
     href: https://sdgs.un.org/goals
+  # Home page approach section: the wheel and the five definitions under it.
+  heading: We work where polymers meet surfaces.
+  intro: >-
+    The UN's 17 Sustainable Development Goals have pushed materials research
+    toward polymers that perform well and can be made, reused and recycled
+    responsibly. We tackle that at the interface, bringing five tools to one goal.
+  goal: Sustainability
+  goal_icon: recycle # Lucide icon names
+  tools:
+    - { name: Surface energetics, icon: droplet, text: "How strongly a surface attracts, wets and holds on to another material." }
+    - { name: Chemistry, icon: flask-conical, text: "The molecular make-up of polymers, adhesives and the surfaces they meet." }
+    - { name: 3D printing, icon: printer-3d, text: "Building polymer parts and samples layer by layer." }
+    - { name: Machine learning, icon: brain-circuit, text: "Models that learn patterns from experimental data." }
+    - { name: Physical forces, icon: unfold-horizontal, text: "The stresses that stretch, peel, cut and break soft materials." }
 
 threads:
   - slug: high-throughput-testing
@@ -27,6 +42,7 @@ threads:
     label: Data-driven materials
     question: Can experiments run fast enough to feed machine learning?
     short: Experiments fast enough to give machine learning the data it lacks.
+    diagram: { kind: high-throughput, title: High-throughput loop, note: Concept }
     summary: >-
       Machine learning could speed up how new materials are developed, but
       there is too little experimental data to train it. We are building
@@ -46,6 +62,7 @@ threads:
     label: Polymer recycling
     question: Does a recycled polymer keep its strength?
     short: How cutting and remolding change a polymer's structure and strength.
+    diagram: { kind: recycling, title: Mechanical recycling, note: Concept }
     summary: >-
       Polymers are often cut and remolded before they are repolymerised and
       used again, and they can lose strength along the way. We study how this
@@ -64,6 +81,7 @@ threads:
     label: Adhesion and reuse
     question: Can we predict when an adhesive can be reused?
     short: How sustainably sourced adhesives let go, and what that says about reuse.
+    diagram: { kind: debonding, title: Debonding a soft probe, note: Real micrographs }
     summary: >-
       Adhesives made from sustainably sourced polymers would help meet
       sustainability goals, but how these materials debond is still not well

@@ -1,5 +1,6 @@
 // Full-page screenshots of the running site at desktop and phone widths, plus console errors.
-// Usage: npm run shots -- [paths...]   (default: /)
+// Usage: npm run shots -- [paths or full URLs...]   (default: /)
+//        npm run shots -- ref                         (the reference design, reference/homepage/index.html)
 // Env: BASE (default http://localhost:4321), WIDTHS (default "1440,390"), OUT (default screenshots)
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -19,14 +20,19 @@ for (const width of widths) {
   page.on('pageerror', (e) => errors.push(e.message));
   for (const p of paths) {
     errors.length = 0;
-    const url = new URL(p, base).href;
+    const url = p === 'ref' ? new URL('../reference/homepage/index.html', import.meta.url).href : new URL(p, base).href;
     const res = await page.goto(url, { waitUntil: 'networkidle' });
+    // Load lazy images now, so a full-page capture shows them.
+    await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => i.setAttribute('loading', 'eager')));
+    // Scroll through once so on-screen-only pieces (wheel, mosaics) have been seen, then back to the top.
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); });
     await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15000 }).catch(() => console.log('  some images did not finish loading'));
     await page.waitForTimeout(2600); // let the page-load moment finish
-    const name = (p === '/' ? 'home' : p.replace(/^\/|\/$/g, '').replace(/[^a-z0-9]+/gi, '-')) + `-${width}.png`;
+    const name = (p === 'ref' ? 'reference' : p === '/' ? 'home' : p.replace(/^\/|\/$/g, '').replace(/[^a-z0-9]+/gi, '-')) + `-${width}.png`;
     await page.screenshot({ path: `${out}/${name}`, fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    console.log(`${res?.status()} ${url} @${width} -> ${out}/${name}${overflow > 0 ? `  HORIZONTAL OVERFLOW ${overflow}px` : ''}`);
+    console.log(`${res?.status() ?? 'file'} ${url} @${width} -> ${out}/${name}${overflow > 0 ? `  HORIZONTAL OVERFLOW ${overflow}px` : ''}`);
     if (overflow > 0) failures++;
     for (const e of errors) { console.log(`  console error: ${e}`); failures++; }
   }

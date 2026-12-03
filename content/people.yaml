@@ -8,6 +8,11 @@ pi:
   department: Department of Chemical Engineering, IIT Indore
   photo: assets/photos/preetika-karnal.png # 612 by 406; ask her for a larger portrait
   photo_alt: Preetika Karnal seated at her desk.
+  # Crops of the same photo used on the home page (hero portrait and team card).
+  photo_square: src/assets/img/pi-square.jpg
+  photo_square_alt: Dr. Preetika Karnal seated at her desk in her office.
+  photo_card: src/assets/img/pi-card.jpg
+  focus: Adhesion, soft solids and sustainable polymers. # one line under her card in the team grid
   bio: >-
     Preetika Karnal is an Assistant Professor of Chemical Engineering at IIT
     Indore, where she leads the Soft Materials and Interfaces Lab. Before
@@ -20,19 +25,27 @@ pi:
     - role: Assistant Professor, Department of Chemical Engineering
       place: IIT Indore
       years: ""
-    - role: Postdoctoral Associate
+      summary: Assistant Professor, leading the Soft Materials and Interfaces Lab # career path card
+    - role: Postdoctoral associate
       place: Lehigh University
       with: Anand Jagota
       with_link: https://wordpress.lehigh.edu/anj6/
       years: ""
+      summary: Postdoctoral associate with Prof. Anand Jagota
     - role: PhD, Chemical and Biomolecular Engineering
       place: Johns Hopkins University
+      short: Johns Hopkins # credentials row on the home page
       with: Joelle Frechette
       with_link: https://frechettelab.com/
       years: "2021" # thesis year on OpenAlex
+      summary: >-
+        PhD, Chemical and Biomolecular Engineering, with Prof. Joelle Frechette.
+        Thesis on the adhesion of a viscoelastic polymer to wet or compliant
+        substrates (2021).
     - role: B.Tech, Chemical Engineering
       place: IIT Bombay
       years: ""
+      summary: B.Tech, Chemical Engineering
   links: [google_scholar, orcid, linkedin] # keys from site.yaml links; no X
   cv: "" # CONFIRM: CV PDF
 
@@ -48,6 +61,7 @@ members: # current members, in this order on the site
     role: B.Tech project student # CONFIRM
     group: undergraduate
     project: "" # CONFIRM project title
+    detail: Chemical Engineering, IIT Indore. # shown when there is no project title
     years: ""
     photo: assets/photos/mannan-mahajan.png # 800 by 800; the home page uses a 4:5 crop
     links: {}
@@ -72,4 +86,4 @@ past:
 group_photo:
   src: assets/photos/group-photo.png
   alt: Preetika Karnal standing with two students on a paved campus plaza.
-  caption: "" # CONFIRM names, left to right
+  caption: Prof. Karnal with lab members # CONFIRM names, left to right

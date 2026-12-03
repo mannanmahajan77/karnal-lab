@@ -9,6 +9,6 @@ const site = await getSite();
 <BaseLayout title="News" description={`Papers, projects and other news from the ${site.name}.`}>
   <div class="wrap">
     <PageHead label="News" title="Lab news" />
-    <NewsList items={news} />
+    <NewsList items={news} detail />
   </div>
 </BaseLayout>

@@ -1,45 +1,115 @@
 ---
-// Every paper as ruled rows grouped by year, the year in a sticky left gutter.
-// Filters, search and Cite/BibTeX arrive in phases 2 and 4.
+// Every paper as ruled rows grouped by year, the year in a sticky left gutter, with DOI and Cite buttons.
+// With `filters`, type filters (with counts) sit beside the title; the choice lives in the URL (?type=).
+// Search, topics and BibTeX join on /publications in phase 4.
 import Authors from './Authors.astro';
-import { typeLabel, volumeLine, type Publication } from '../lib/content';
-interface Props { pubs: Publication[]; headingLevel?: 2 | 3 }
-const { pubs, headingLevel = 2 } = Astro.props;
+import { citation, typeLabel, volumeLine, type Publication } from '../lib/content';
+interface Props { pubs: Publication[]; title?: string; filters?: boolean; headingLevel?: 2 | 3 }
+const { pubs, title, filters = false, headingLevel = 2 } = Astro.props;
 const years = [...new Set(pubs.map((p) => p.year))];
-const YearTag = `h${headingLevel}` as 'h2' | 'h3';
-const TitleTag = `h${headingLevel + 1}` as 'h3' | 'h4';
+const TitleH = `h${headingLevel}` as 'h2' | 'h3';
+const YearH = `h${headingLevel + (title ? 1 : 0)}` as 'h2' | 'h3' | 'h4';
+const PubH = `h${headingLevel + (title ? 2 : 1)}` as 'h3' | 'h4' | 'h5';
 const anyCoFirst = pubs.some((p) => p.co_first.length > 0);
+const plural = { article: 'Articles', review: 'Reviews', thesis: 'Theses' } as const;
+const types = (['article', 'review', 'thesis'] as const).flatMap((t) => {
+  const n = pubs.filter((p) => p.type === t).length;
+  return n ? [{ t, n, label: n === 1 ? typeLabel[t] : plural[t] }] : [];
+});
 ---
-<div class="ylist">
-  {years.map((y) => (
-    <section class="yg" aria-label={String(y)}>
-      <YearTag class="year">{y}</YearTag>
-      <div>
-        {pubs.filter((p) => p.year === y).map((p) => (
-          <article class="pub">
-            <div>
-              <TitleTag class="title">{p.doi ? <a href={`https://doi.org/${p.doi}`}>{p.title}</a> : p.title}</TitleTag>
-              <p class="au"><Authors authors={p.authors} coFirst={p.co_first} /></p>
-              <p class="ve"><i>{p.venue}</i>{volumeLine(p) && `, ${volumeLine(p)}`}</p>
-            </div>
-            <div class="side">
-              <span class="tag">{typeLabel[p.type]}</span>
-              {p.doi && <a class="mini" href={`https://doi.org/${p.doi}`}>DOI <span aria-hidden="true">&#8599;</span></a>}
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  ))}
+<div class="pubs" data-pubs>
+  {(title || filters) && (
+    <div class="all-head">
+      {title && <TitleH>{title}</TitleH>}
+      {filters && (
+        <div class="filters" role="group" aria-label="Filter publications by type">
+          <button class="filter" type="button" data-t="all" aria-pressed="true">All<span>{pubs.length}</span></button>
+          {types.map((x) => <button class="filter" type="button" data-t={x.t} aria-pressed="false">{x.label}<span>{x.n}</span></button>)}
+        </div>
+      )}
+    </div>
+  )}
+  <div class="ylist">
+    {years.map((y) => (
+      <section class="yg" aria-label={String(y)} data-year={y}>
+        <YearH class="year">{y}</YearH>
+        <div>
+          {pubs.filter((p) => p.year === y).map((p) => (
+            <article class="pub" data-type={p.type}>
+              <div>
+                <PubH class="title">{p.doi ? <a href={`https://doi.org/${p.doi}`}>{p.title}</a> : p.title}</PubH>
+                <p class="au"><Authors authors={p.authors} coFirst={p.co_first} /></p>
+                <p class="ve"><i>{p.venue}</i>{volumeLine(p) && `, ${volumeLine(p)}`}</p>
+              </div>
+              <div class="side">
+                <span class="tag">{typeLabel[p.type]}</span>
+                <div class="acts">
+                  {p.doi && <a class="mini" href={`https://doi.org/${p.doi}`}>DOI <span aria-hidden="true">&#8599;</span></a>}
+                  <button class="mini cite" type="button" data-cite={citation(p)} aria-label={`Copy citation: ${p.title}`}>Cite</button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+  {anyCoFirst && <p class="cofirst">* Equal contribution.</p>}
+  <p class="sr" aria-live="polite" data-status></p>
 </div>
-{anyCoFirst && <p class="cofirst">* Equal contribution.</p>}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pubs]').forEach((root) => {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.filter')];
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const apply = (t: string, announce: boolean) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+      let shown = 0;
+      root.querySelectorAll<HTMLElement>('.pub').forEach((row) => {
+        const on = t === 'all' || row.dataset.type === t;
+        row.hidden = !on;
+        if (on) { shown++; row.classList.remove('rise'); void row.offsetWidth; row.classList.add('rise'); }
+      });
+      root.querySelectorAll<HTMLElement>('.yg').forEach((g) => { g.hidden = !g.querySelector('.pub:not([hidden])'); });
+      if (announce) status.textContent = `${shown} publication${shown === 1 ? '' : 's'} shown`;
+    };
+    if (buttons.length) {
+      const fromUrl = new URL(location.href).searchParams.get('type');
+      if (fromUrl && buttons.some((b) => b.dataset.t === fromUrl)) apply(fromUrl, false);
+      buttons.forEach((b) => b.addEventListener('click', () => {
+        const t = b.dataset.t ?? 'all';
+        apply(t, true);
+        const url = new URL(location.href);
+        if (t === 'all') url.searchParams.delete('type'); else url.searchParams.set('type', t);
+        history.replaceState(null, '', url);
+      }));
+    }
+    root.addEventListener('click', async (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('.cite');
+      if (!b) return;
+      const was = b.textContent;
+      try { await navigator.clipboard.writeText(b.dataset.cite ?? ''); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Copy failed'; }
+      setTimeout(() => { b.textContent = was; }, 1600);
+    });
+  });
+</script>
 
 <style>
+  .all-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin: 0 0 24px }
+  .all-head :is(h2, h3) { margin: 0; font: 400 32px/1.1 var(--serif); letter-spacing: -.015em }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px }
+  .filter { height: 40px; padding: 0 15px; border: 1px solid var(--rule); background: transparent; border-radius: 999px; font: 500 14px/1 var(--sans); color: var(--ink-2); cursor: pointer }
+  .filter span { font: 500 12px/1 var(--mono); color: var(--muted); margin-left: 6px }
+  .filter[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+  .filter[aria-pressed='true'] span { color: var(--film) }
   .ylist { border-top: 1px solid var(--ink) }
   .yg { display: grid; grid-template-columns: 140px minmax(0, 1fr); border-bottom: 1px solid var(--rule) }
   .year { margin: 0; padding: 24px 0; font: 400 30px/1 var(--serif); color: var(--muted); position: sticky; top: 96px; align-self: start }
   .pub { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 28px; padding: 24px 0; border-top: 1px solid var(--rule) }
-  .pub:first-of-type { border-top: 0 }
+  .pub:first-of-type, .pub[hidden] + .pub { border-top: 0 }
+  .pub:global(.rise) { animation: rise .45s ease both }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
   .title { margin: 0; font: 400 21px/1.28 var(--serif); letter-spacing: -.005em }
   .title a { text-decoration: none }
   .title a:hover { text-decoration: underline; text-decoration-color: var(--ember); text-underline-offset: 4px }
@@ -48,7 +118,8 @@ const anyCoFirst = pubs.some((p) => p.co_first.length > 0);
   .ve { margin: 4px 0 0; font-size: 14.5px; color: var(--ink-2) }
   .ve i { font-family: var(--serif); font-size: 16px }
   .side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px }
-  .mini { height: 34px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); font: 600 13px/1 var(--sans); text-decoration: none; display: inline-flex; align-items: center; gap: 4px }
+  .acts { display: flex; gap: 8px }
+  .mini { height: 34px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); font: 600 13px/1 var(--sans); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer }
   .mini:hover { border-color: var(--ink) }
   .cofirst { margin: 18px 0 0; font-size: 13px; color: var(--muted) }
   @media (max-width: 900px) {

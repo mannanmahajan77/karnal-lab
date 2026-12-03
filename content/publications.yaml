@@ -1,12 +1,14 @@
 # Checked against OpenAlex (author A5062773422, ORCID 0000-0003-3778-1464) on 3 Dec 2026.
 # The site sorts by year; order here does not matter. Authors are written as published.
 # co_first lists authors who share first authorship (marked * on the site, per the current site).
-# type: article | review | thesis. featured: shown in the strip on Publications and on Home (CONFIRM choice).
+# type: article | review | thesis. featured: shown in the strip on Publications and on Home, in this order (1, 2, 3; CONFIRM choice).
+# venue_short: the abbreviation used on paper cards, credits and citations.
 
 - id: kaur-2026-langmuir
   title: A Layer-Based Model for Frictional Sliding of Pillar Arrays
   authors: [Jasreen Kaur, Xuemei Xiao, Preetika Karnal, Chung-Yuen Hui, Anand Jagota]
   venue: Langmuir
+  venue_short: Langmuir
   year: 2026
   volume: 42
   issue: 7
@@ -14,17 +16,19 @@
   doi: 10.1021/acs.langmuir.5c05261
   type: article
   topics: [Friction, Soft solid mechanics]
-  featured: true
+  featured: 2
   note: Not on the current site; found on OpenAlex.
   figure: # home page plate: SEM of the pillar array, Fig. 1
     images: [src/assets/img/langmuir-2026-sem.jpg]
     labels: [Pillar array, SEM]
+    alts: ["Scanning electron micrograph of soft micropillars, 10 micrometres across, in a square array."]
     credit: Langmuir 42, 5440 (2026), Fig. 1, CC BY 4.0
 
 - id: karnal-2023-prl
   title: Interface Stabilization in Adhesion Caused by Elastohydrodynamic Deformation
   authors: [Preetika Karnal, Yumo Wang, Anushka Jha, Stefan Gryska, Carlos Barrios, Joelle Frechette]
   venue: Physical Review Letters
+  venue_short: Phys. Rev. Lett.
   year: 2023
   volume: 131
   issue: 13
@@ -33,10 +37,13 @@
   preprint: https://arxiv.org/abs/2309.09704
   type: article
   topics: [Adhesion]
-  featured: true
+  featured: 1
   figure: # home page plate: rigid vs soft probe, Fig. 3 (frame 3 of each)
     images: [src/assets/img/prl-plate-rigid.jpg, src/assets/img/prl-plate-soft.jpg]
     labels: [Rigid probe, Soft probe]
+    alts:
+      - "Rigid probe: air fingers branch through the adhesive contact as the probe pulls away."
+      - "Soft probe: the contact stays circular as the probe pulls away."
     credit: Phys. Rev. Lett. 131, 138201 (2023), Fig. 3
 
 - id: li-2023-jcp
@@ -44,6 +51,7 @@
   authors: [Meng Li, Preetika Karnal, Yinan Lu, Chung-Yuen Hui, Anand Jagota]
   co_first: [Meng Li, Preetika Karnal, Yinan Lu]
   venue: The Journal of Chemical Physics
+  venue_short: J. Chem. Phys.
   year: 2023
   volume: 159
   issue: 11
@@ -57,6 +65,7 @@
   title: Cooperative Tridentate Hydrogen-Bonding Interactions Enable Strong Underwater Adhesion
   authors: [Zachary D. Lamberty, Ngon T. Tran, Christian D. van Engers, Preetika Karnal, Daniel B. Knorr Jr., Joelle Frechette]
   venue: ACS Applied Materials & Interfaces
+  venue_short: ACS Appl. Mater. Interfaces
   year: 2023
   volume: 15
   issue: 29
@@ -70,6 +79,7 @@
   title: Adhesion of fluid infused silicone elastomer to glass
   authors: [Anushka Jha, Preetika Karnal, Joelle Frechette]
   venue: Soft Matter
+  venue_short: Soft Matter
   year: 2022
   volume: 18
   issue: 39
@@ -93,6 +103,7 @@
   title: Contribution of Surface Energy to pH-Dependent Underwater Adhesion of an Acrylic Pressure-Sensitive Adhesive
   authors: [Preetika Karnal, Anushka Jha, Hanqi Wen, Stefan Gryska, Carlos Barrios, Joelle Frechette]
   venue: Langmuir
+  venue_short: Langmuir
   year: 2019
   volume: 35
   issue: 15
@@ -106,6 +117,7 @@
   title: Design of bypass-simulated moving bed chromatography for reduced purity requirements
   authors: [Rafael Teruo Maruyama, Preetika Karnal, Tuomo Sainio, Arvind Rajendran]
   venue: Chemical Engineering Science
+  venue_short: Chem. Eng. Sci.
   year: 2019
   volume: 205
   pages: 401-413
@@ -118,6 +130,7 @@
   title: A review of Winkler's foundation and its profound influence on adhesion and soft matter applications
   authors: [David A. Dillard, Bikramjit Mukherjee, Preetika Karnal, R. C. Batra, Joelle Frechette]
   venue: Soft Matter
+  venue_short: Soft Matter
   year: 2018
   volume: 14
   issue: 19
@@ -131,6 +144,7 @@
   title: Importance of Substrate Functionality on the Adhesion and Debonding of a Pressure-Sensitive Adhesive under Water
   authors: [Preetika Karnal, Paul Roberts, Stefan Gryska, Courtney King, Carlos Barrios, Joelle Frechette]
   venue: ACS Applied Materials & Interfaces
+  venue_short: ACS Appl. Mater. Interfaces
   year: 2017
   volume: 9
   issue: 48
@@ -138,8 +152,11 @@
   doi: 10.1021/acsami.7b13984
   type: article
   topics: [Adhesion, Underwater adhesion]
-  featured: true
+  featured: 3
   figure: # home page plate: debonding in air vs under water, Fig. 6 (frame 4)
     images: [src/assets/img/acsami-2017-air.jpg, src/assets/img/acsami-2017-water.jpg]
     labels: [In air, Under water]
+    alts:
+      - "Debonding in air: the adhesive contact breaks up into fingers and cavities."
+      - "Debonding under water: the contact opens from cracks at its edge."
     credit: ACS Appl. Mater. Interfaces 9, 42344 (2017), Fig. 6

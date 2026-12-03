@@ -8,7 +8,7 @@ const { umbrella } = await getResearch();
 <BaseLayout title="Research" description={umbrella.summary}>
   <div class="wrap">
     <PageHead label="Research" title={umbrella.title} intro={umbrella.summary}>
-      {umbrella.link && <p class="more"><a class="link" href={umbrella.link.href}>{umbrella.link.label} <span aria-hidden="true">&#8599;</span></a></p>}
+      {umbrella.link && <p class="more"><a class="link" href={umbrella.link.href}>{umbrella.link.label} &#8599;</a></p>}
     </PageHead>
     <ThreadList />
   </div>

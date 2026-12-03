@@ -1,0 +1,96 @@
+---
+// Approach: text beside the five-tool wheel (Lucide icons), then the five definitions.
+import Icon from '../Icon.astro';
+import { getResearch } from '../../lib/content';
+const { umbrella } = await getResearch();
+const tools = umbrella.tools;
+// Wheel geometry from the reference: five nodes on a 190 px orbit around (320, 290), starting at the top.
+const nodes = [
+  { cx: 320, cy: 100, lx: 320, ly: 52, spoke: [320, 198, 320, 134] },
+  { cx: 500.7, cy: 231.3, lx: 500.7, ly: 296, spoke: [405.6, 262.2, 472.2, 240.6] },
+  { cx: 431.7, cy: 443.7, lx: 431.7, ly: 508, spoke: [372.9, 362.8, 414.1, 419.5] },
+  { cx: 208.3, cy: 443.7, lx: 208.3, ly: 508, spoke: [267.1, 362.8, 225.9, 419.5] },
+  { cx: 139.3, cy: 231.3, lx: 139.3, ly: 296, spoke: [234.4, 262.2, 167.8, 240.6] },
+];
+const names = tools.map((t) => t.name.toLowerCase());
+const aria = `Diagram: ${umbrella.goal.toLowerCase()} at the centre, surrounded by ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`;
+---
+<section class="sec" id="approach" aria-labelledby="approach-title">
+  <div class="wrap">
+    <div class="approach">
+      <div>
+        <span class="label">Our approach</span>
+        <h2 class="h2" id="approach-title">{umbrella.heading}</h2>
+        <p class="intro">{umbrella.intro}</p>
+        {umbrella.link && <p class="more"><a class="link" href={umbrella.link.href}>{umbrella.link.short_label || umbrella.link.label} &#8599;</a></p>}
+      </div>
+      <svg class="wheel" id="wheel" viewBox="0 0 640 580" role="img" aria-label={aria}>
+        <circle class="orbit" cx="320" cy="290" r="190" />
+        <g>{nodes.map((n) => <line class="spoke" x1={n.spoke[0]} y1={n.spoke[1]} x2={n.spoke[2]} y2={n.spoke[3]} />)}</g>
+        <circle class="core" cx="320" cy="290" r="92" />
+        <Icon name={umbrella.goal_icon} class="ic core-ic" x={302} y={236} width={36} height={36} strokeWidth={1.5} />
+        <text class="core-s" x="320" y="295" text-anchor="middle">THE GOAL</text>
+        <text class="core-t" x="320" y="327" text-anchor="middle">{umbrella.goal}</text>
+        {nodes.map((n, i) => (
+          <g class="node" style={`transition-delay:${(0.2 + i * 0.15).toFixed(2)}s`}>
+            <circle class="dot" cx={n.cx} cy={n.cy} r="34" />
+            <Icon name={tools[i]!.icon} class="ic" x={n.cx - 15} y={n.cy - 15} width={30} height={30} />
+            <text class:list={['lab', { 'lab-pf': i === 4 }]} x={n.lx} y={n.ly} text-anchor="middle">{tools[i]!.name}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+    <div class="tools">
+      {tools.map((t) => <div class="tool"><b>{t.name}</b><p>{t.text}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onVisible } from '../../scripts/motion';
+  const wheel = document.getElementById('wheel');
+  if (wheel) onVisible(wheel, (v) => { if (v) wheel.classList.add('in'); });
+</script>
+
+<style>
+  .approach { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center }
+  .more { margin: 28px 0 0 }
+  .wheel { width: 100%; height: auto; overflow: visible }
+  .orbit { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 1200; stroke-dashoffset: 1200; transition: stroke-dashoffset 1.6s cubic-bezier(.2, .7, .2, 1) }
+  .spoke { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 5; opacity: 0; transition: opacity .6s ease }
+  .node { opacity: 0; transform: scale(.6); transform-box: fill-box; transform-origin: center; transition: opacity .5s ease, transform .7s cubic-bezier(.2, .9, .3, 1.3) }
+  .dot { fill: var(--card); stroke: var(--ink); stroke-width: 1.2 }
+  .wheel :global(.ic) { overflow: visible; color: var(--lagoon) }
+  .wheel :global(.ic circle) { fill: currentColor }
+  .wheel :global(.core-ic) { color: var(--ember) }
+  .core { fill: var(--sand); stroke: var(--ember); stroke-width: 1.5 }
+  text { font-family: var(--sans); fill: var(--ink) }
+  .lab { font-size: 17px; font-weight: 600 }
+  .core-t { font-family: var(--serif); font-size: 27px; font-weight: 400 }
+  .core-s { font-family: var(--mono); font-size: 11px; letter-spacing: .09em; fill: var(--ember-text) }
+  .wheel:global(.in) .orbit { stroke-dashoffset: 0 }
+  .wheel:global(.in) .spoke { opacity: .5 }
+  .wheel:global(.in) .node { opacity: 1; transform: none }
+  .tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 64px; border-top: 1px solid var(--rule) }
+  .tool { padding: 22px 22px 4px 0 }
+  .tool + .tool { padding-left: 22px; border-left: 1px solid var(--rule) }
+  .tool b { display: block; font: 500 15px/1.3 var(--sans); margin-bottom: 6px }
+  .tool p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--muted) }
+  @media (max-width: 1080px) {
+    .tools { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+    .tool:nth-child(4) { padding-left: 0; border-left: 0 }
+  }
+  @media (max-width: 900px) { .approach { grid-template-columns: 1fr; gap: 40px } }
+  @media (max-width: 600px) {
+    .lab { font-size: 25px }
+    .lab-pf { transform: translateX(-18px) }
+    .core-s { font-size: 15px }
+    .tools { grid-template-columns: 1fr }
+    .tool, .tool + .tool { padding: 18px 0; border-left: 0; border-bottom: 1px solid var(--rule) }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orbit { stroke-dashoffset: 0 }
+    .spoke { opacity: .5 }
+    .node { opacity: 1; transform: none }
+  }
+</style>

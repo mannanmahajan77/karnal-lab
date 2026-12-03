@@ -1,0 +1,47 @@
+---
+// A featured paper: lagoon plate of real figure panels with sand chips, then journal, title, authors,
+// volume and link. Static apart from a 3 px lift on hover.
+import { Image } from 'astro:assets';
+import Authors from './Authors.astro';
+import { cardVenue, volumeLine, type Publication } from '../lib/content';
+import { requireImg } from '../lib/images';
+interface Props { pub: Publication }
+const { pub } = Astro.props;
+const fig = pub.figure;
+const one = fig?.images.length === 1;
+const panels = fig ? fig.images.map((src, i) => ({ meta: requireImg(src), alt: fig.alts[i]!, label: one ? fig.labels.join(', ') : fig.labels[i]! })) : [];
+---
+<a class="paper" href={pub.doi ? `https://doi.org/${pub.doi}` : undefined}>
+  {panels.length > 0 && (
+    <div class:list={['p-head', 'plate', { one }]}>
+      {panels.map((p) => (
+        <figure><Image src={p.meta} width={p.meta.width} alt={p.alt} loading="lazy" /><figcaption>{p.label}</figcaption></figure>
+      ))}
+    </div>
+  )}
+  <div class="p-body">
+    <span class="label">{cardVenue(pub)} &middot; {pub.year}</span>
+    <h3>{pub.title}</h3>
+    <p class="p-authors"><Authors authors={pub.authors} coFirst={pub.co_first} /></p>
+    <div class="p-foot"><span>{volumeLine(pub)}</span>{pub.doi && <span>Read paper <span aria-hidden="true">&#8599;</span></span>}</div>
+  </div>
+</a>
+
+<style>
+  .paper { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; text-decoration: none; transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s }
+  .paper:hover { transform: translateY(-3px); box-shadow: 0 26px 50px -34px rgba(10, 30, 36, .4) }
+  .p-head { position: relative; background: var(--lagoon); overflow: hidden }
+  .plate { aspect-ratio: 2/1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 14px }
+  .plate.one { grid-template-columns: minmax(0, 1fr) }
+  figure { position: relative; margin: 0; min-height: 0; border-radius: 3px; overflow: hidden; background: #0F2A31 }
+  figure :global(img) { display: block; width: 100%; height: 100%; object-fit: cover }
+  figcaption { position: absolute; left: 8px; bottom: 8px; background: var(--sand); color: var(--lagoon); border-radius: 3px; padding: 6px 8px; font: 500 10px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase }
+  .p-body { display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 20px; flex: 1 }
+  .p-body .label { font-size: 11px }
+  h3 { margin: 0; font: 400 23px/1.18 var(--serif); letter-spacing: -.01em }
+  .p-authors { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted) }
+  .p-authors :global(b) { color: var(--ink); font-weight: 600 }
+  .p-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--rule); font: 500 12px/1 var(--mono); color: var(--muted) }
+  .p-foot > span:last-child { color: var(--ink); font-family: var(--sans); font-weight: 600; font-size: 14px }
+  @media (max-width: 600px) { .plate { gap: 8px; padding: 10px } }
+</style>

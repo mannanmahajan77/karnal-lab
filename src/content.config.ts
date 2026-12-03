@@ -17,6 +17,8 @@ const imagePath = z.string().refine((p) => existsSync(p), { error: (i) => `Image
 /** Like imagePath, but may be empty (no photo yet). */
 const optionalImagePath = z.union([z.literal(''), imagePath]).default('');
 /** Numbers in YAML (volume: 42) and strings ("138201") both become strings. */
+/** A Lucide icon that exists in lucide-static. */
+const lucideName = z.string().refine((n) => existsSync(`node_modules/lucide-static/icons/${n}.svg`), { error: (i) => `Unknown Lucide icon: ${String(i.input)}` });
 const numish = z.union([z.number(), z.string()]).transform(String);
 
 const site = defineCollection({
@@ -29,6 +31,8 @@ const site = defineCollection({
     institute_short: z.string(),
     department: z.string(),
     hero_line: z.string(),
+    /** The word in hero_line drawn with the interface underline. */
+    hero_underline: text,
     summary: z.string(),
     recruiting: text,
     recruiting_short: text,
@@ -43,10 +47,19 @@ const site = defineCollection({
     nav: z.array(z.object({ label: z.string(), href: z.string(), anchor: z.string() })),
     nav_cta: z.object({ label: z.string(), href: z.string(), anchor: z.string() }),
     join: z.object({
+      heading: z.string(),
       intro: text,
+      card_title: text,
+      card_link: text,
       positions: z.array(z.object({ title: z.string(), heading: z.string(), text: z.string() })),
       how_to_apply: text,
       mail_subject: text,
+    }),
+    home: z.object({
+      research: z.object({ heading: z.string(), intro: text }),
+      publications: z.object({ heading: z.string(), intro: text }),
+      people: z.object({ heading: z.string(), intro: text }),
+      news: z.object({ heading: z.string(), intro: text }),
     }),
     old_site: url.optional(),
   }),
@@ -67,7 +80,12 @@ const research = defineCollection({
       title: z.string(),
       summary: z.string(),
       figure: figure.optional(),
-      link: z.object({ label: z.string(), href: url }).optional(),
+      link: z.object({ label: z.string(), short_label: text, href: url }).optional(),
+      heading: z.string(),
+      intro: z.string(),
+      goal: z.string(),
+      goal_icon: lucideName,
+      tools: z.array(z.object({ name: z.string(), icon: lucideName, text: z.string() })).length(5),
     }),
     threads: z.array(
       z.object({
@@ -78,6 +96,7 @@ const research = defineCollection({
         short: z.string(),
         summary: z.string(),
         figure: figure.optional(),
+        diagram: z.object({ kind: z.enum(['high-throughput', 'recycling', 'debonding']), title: z.string(), note: text }),
         related: z.array(reference('publications')).default([]),
       }),
     ),
@@ -85,12 +104,17 @@ const research = defineCollection({
 });
 
 const publications = defineCollection({
-  loader: file('content/publications.yaml'),
+  // `order` keeps the YAML order within a year (the content store itself sorts by id).
+  loader: file('content/publications.yaml', {
+    parser: (raw) => (parse(raw) as Array<Record<string, unknown>>).map((p, order) => ({ ...p, order })),
+  }),
   schema: z.object({
+    order: z.number().int(),
     title: z.string(),
     authors: z.array(z.string()).min(1),
     co_first: z.array(z.string()).default([]),
     venue: z.string(),
+    venue_short: text,
     year: z.number().int(),
     volume: numish.optional(),
     issue: numish.optional(),
@@ -99,16 +123,18 @@ const publications = defineCollection({
     preprint: url.optional(),
     type: z.enum(['article', 'review', 'thesis']),
     topics: z.array(z.string()).default([]),
-    featured: z.boolean().default(false),
+    /** false, or the position in the featured strip (1 first). */
+    featured: z.union([z.literal(false), z.number().int().positive()]).default(false),
     note: z.string().optional(), // internal, never shown
     figure: z
       .object({
         images: z.array(imagePath).min(1),
         // One chip label per image; a single image may carry several ("Pillar array, SEM").
         labels: z.array(z.string()),
+        alts: z.array(z.string()),
         credit: z.string(),
       })
-      .refine((f) => f.labels.length >= f.images.length, { error: 'figure needs a label for every image' })
+      .refine((f) => f.labels.length >= f.images.length && f.alts.length === f.images.length, { error: 'figure needs a label and an alt text for every image' })
       .optional(),
   }),
 });
@@ -130,14 +156,20 @@ const people = defineCollection({
       department: z.string(),
       photo: imagePath,
       photo_alt: z.string(),
+      photo_square: imagePath,
+      photo_square_alt: z.string(),
+      photo_card: imagePath,
+      focus: text,
       bio: z.string(),
       career: z.array(
         z.object({
           role: z.string(),
           place: z.string(),
+          short: text,
           with: text,
           with_link: url.optional(),
           years: text,
+          summary: text,
         }),
       ),
       links: z.array(z.string()).default([]), // keys into site.links
@@ -147,6 +179,7 @@ const people = defineCollection({
       z.object({
         ...person,
         group: text,
+        detail: text,
         photo: optionalImagePath,
         links: z.record(z.string(), url).default({}),
       }),
@@ -175,4 +208,25 @@ const news = defineCollection({
   }),
 });
 
-export const collections = { site, research, publications, people, news };
+const highlight = defineCollection({
+  loader: file('content/highlight.yaml', { parser: single('highlight') }),
+  schema: z.object({
+    publication: reference('publications'),
+    heading: z.string(),
+    paragraphs: z.array(z.string()).min(1),
+    probes: z
+      .array(
+        z.object({
+          key: z.string(),
+          label: z.string(),
+          caption: text,
+          frames: z.array(z.object({ src: imagePath, time: z.string(), alt: z.string() })).min(2),
+        }),
+      )
+      .length(2)
+      .refine((p) => p[0]!.frames.length === p[1]!.frames.length, { error: 'both probes need the same number of frames' }),
+    note: z.string(),
+  }),
+});
+
+export const collections = { site, research, publications, people, news, highlight };

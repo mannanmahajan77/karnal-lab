@@ -1,0 +1,58 @@
+---
+// Mechanical recycling: a blade cuts the block, the pieces are remolded, "Strength kept?". CSS animation,
+// running only while the thread is on screen ([data-play].play).
+import './diagram.css';
+---
+<svg class="dia rec" viewBox="0 0 480 250" role="img" aria-label="A blade cuts a polymer block, the pieces are remolded together, and the question is whether the remolded polymer keeps its strength.">
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15232B" /></marker>
+    <clipPath id="blk"><rect x="8" y="120" width="160" height="72" rx="7" /></clipPath>
+  </defs>
+  <rect x="8" y="120" width="160" height="72" rx="7" fill="#EADBC3" stroke="#15232B" stroke-width="1" />
+  <g clip-path="url(#blk)" fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round">
+    <path d="M16 138 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" />
+    <path d="M10 156 q10 7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" />
+    <path d="M16 174 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" />
+  </g>
+  <g class="blade">
+    <rect x="80" y="18" width="16" height="30" rx="3" fill="#15232B" />
+    <path d="M80 48 H96 L88 112 Z" fill="#B9C9C9" stroke="#15232B" stroke-width="1" />
+  </g>
+  <path class="crack" d="M84 120 L88 150 L92 120" fill="none" stroke="#C4432F" stroke-width="2.2" stroke-linejoin="round" />
+  <path class="flow" d="M176 156 H196" marker-end="url(#ah2)" />
+  <g class="piece-l">
+    <rect x="204" y="124" width="58" height="64" rx="6" fill="#EADBC3" stroke="#15232B" stroke-width="1" />
+    <path d="M210 142 q8 -6 16 0 t16 0 t14 0" fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M210 166 q8 6 16 0 t16 0 t14 0" fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+  <g class="piece-r">
+    <rect x="270" y="124" width="58" height="64" rx="6" fill="#EADBC3" stroke="#15232B" stroke-width="1" />
+    <path d="M276 142 q8 -6 16 0 t16 0 t14 0" fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M276 166 q8 6 16 0 t16 0 t14 0" fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+  <path d="M230 104 h22 m-6 -5 l6 5 l-6 5 M302 104 h-22 m6 -5 l-6 5 l6 5" fill="none" stroke="#15232B" stroke-width="1.3" stroke-linecap="round" />
+  <path class="flow" d="M336 156 H356" marker-end="url(#ah2)" />
+  <rect x="364" y="120" width="108" height="72" rx="7" fill="#EADBC3" stroke="#15232B" stroke-width="1" />
+  <g fill="none" stroke="#C08552" stroke-width="1.6" stroke-linecap="round">
+    <path d="M372 138 q8 -6 16 0 t16 0" /><path d="M414 138 q8 6 16 0 t16 0 t10 0" />
+    <path d="M370 156 q8 6 16 0 t16 0 t16 0" /><path d="M426 156 q8 -6 16 0 t16 0" />
+    <path d="M372 174 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t8 0" />
+  </g>
+  <rect x="368" y="76" width="100" height="28" rx="14" fill="#FFFFFF" stroke="#C4432F" stroke-width="1.2" />
+  <text x="418" y="94.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#B83A27">Strength kept?</text>
+  <text class="cap" x="88" y="230">Cut</text>
+  <text class="cap" x="266" y="230">Remold</text>
+  <text class="cap" x="418" y="230">Reuse</text>
+</svg>
+
+<style>
+  .blade { animation: cut 3.2s cubic-bezier(.6, 0, .3, 1) infinite paused }
+  .crack { opacity: 0; animation: crack 3.2s ease infinite paused }
+  .piece-l { animation: slideR 3.2s cubic-bezier(.5, 0, .3, 1) infinite paused }
+  .piece-r { animation: slideL 3.2s cubic-bezier(.5, 0, .3, 1) infinite paused }
+  :global(.play) .blade, :global(.play) .crack, :global(.play) .piece-l, :global(.play) .piece-r { animation-play-state: running }
+  @keyframes cut { 0%, 12% { transform: translateY(0) } 45%, 58% { transform: translateY(46px) } 88%, 100% { transform: translateY(0) } }
+  @keyframes crack { 0%, 40% { opacity: 0 } 48%, 62% { opacity: 1 } 80%, 100% { opacity: 0 } }
+  @keyframes slideR { 0%, 50% { transform: translateX(0) } 78%, 100% { transform: translateX(5px) } }
+  @keyframes slideL { 0%, 50% { transform: translateX(0) } 78%, 100% { transform: translateX(-5px) } }
+</style>

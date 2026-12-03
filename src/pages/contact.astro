@@ -20,12 +20,12 @@ const mapHref = site.contact.map_query ? `https://www.google.com/maps/search/?ap
         <address>{site.contact.address.map((l, i) => (<>{l}{i < site.contact.address.length - 1 && <br />}</>))}</address>
         {site.contact.office && <p>Office: {site.contact.office}</p>}
         {site.contact.lab && <p>Lab: {site.contact.lab}</p>}
-        {mapHref && <p><a class="link" href={mapHref}>Open in Google Maps <span aria-hidden="true">&#8599;</span></a></p>}
+        {mapHref && <p><a class="link" href={mapHref}>Open in Google Maps &#8599;</a></p>}
       </section>
       {profiles.length > 0 && (
         <section aria-labelledby="c-prof">
           <h2 id="c-prof">Profiles</h2>
-          <ul>{profiles.map((p) => <li><a class="link" href={p.href}>{p.label} <span aria-hidden="true">&#8599;</span></a></li>)}</ul>
+          <ul>{profiles.map((p) => <li><a class="link" href={p.href}>{p.label} &#8599;</a></li>)}</ul>
         </section>
       )}
     </div>

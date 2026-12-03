@@ -4,7 +4,7 @@ import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 export type Publication = CollectionEntry<'publications'>['data'] & { id: string };
 export type NewsItem = CollectionEntry<'news'>['data'] & { id: string };
 
-async function one<C extends 'site' | 'people' | 'research'>(c: C, id: string) {
+async function one<C extends 'site' | 'people' | 'research' | 'highlight'>(c: C, id: string) {
   const entry = await getEntry(c, id);
   if (!entry) throw new Error(`Missing content: ${c}/${id}`);
   return entry.data as CollectionEntry<C>['data'];
@@ -13,11 +13,47 @@ async function one<C extends 'site' | 'people' | 'research'>(c: C, id: string) {
 export const getSite = () => one('site', 'site');
 export const getPeople = () => one('people', 'people');
 export const getResearch = () => one('research', 'research');
+export const getHighlight = () => one('highlight', 'highlight');
 
 /** All publications, newest first; within a year, the order in the YAML. */
 export async function getPublications(): Promise<Publication[]> {
   const all = await getCollection('publications');
-  return all.map((e) => ({ id: e.id, ...e.data })).sort((a, b) => b.year - a.year);
+  return all.map((e) => ({ id: e.id, ...e.data })).sort((a, b) => b.year - a.year || a.order - b.order);
+}
+
+/** The journal as a card label: the full name when it is short, else the abbreviation (as in the reference). */
+export const cardVenue = (p: Publication) => (p.venue.length <= 24 || !p.venue_short ? p.venue : p.venue_short);
+
+/** Featured papers in their set order. */
+export const featuredOf = (pubs: Publication[]) =>
+  pubs.filter((p) => p.featured !== false).sort((a, b) => Number(a.featured) - Number(b.featured));
+
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
+/** Fills {count} (as a word up to twenty, at the start of a sentence) and {first_year}. */
+export function fillCounts(text: string, pubs: Publication[]): string {
+  const n = pubs.length;
+  return text.replace('{count}', WORDS[n] ?? String(n)).replace('{first_year}', String(Math.min(...pubs.map((p) => p.year))));
+}
+
+/** ACS-style surname-first name: "Chung-Yuen Hui" -> "Hui, C.-Y."; "Daniel B. Knorr Jr." -> "Knorr, D. B., Jr." */
+export function citeName(full: string): string {
+  const s = shortName(full); // "C.-Y. Hui", "D. B. Knorr Jr.", "C. D. van Engers"
+  const parts = s.split(' ');
+  const suffix = /^(Jr\.?|Sr\.?|II|III)$/.test(parts.at(-1) ?? '') ? parts.pop() : undefined;
+  const firstSurname = parts.findIndex((p) => !p.endsWith('.'));
+  const initials = parts.slice(0, firstSurname).join(' ');
+  const surname = parts.slice(firstSurname).join(' ');
+  return `${surname}, ${initials}${suffix ? `, ${suffix}` : ''}`;
+}
+
+/** A citation in ACS style, as the reference's Cite button copies it. */
+export function citation(p: Publication): string {
+  const au = p.authors.map(citeName).join('; ');
+  const end = (s: string) => (/[.?!]$/.test(s) ? s : `${s}.`);
+  if (p.type === 'thesis') return `${end(au)} ${end(p.title)} ${p.venue.replace(/^PhD thesis/, 'PhD Thesis')}, ${p.year}.`;
+  const vol = p.volume ? `, ${p.volume}${p.issue ? ` (${p.issue})` : ''}` : '';
+  const pages = p.pages ? `, ${p.pages.replace(/-/g, '–')}` : '';
+  return `${end(au)} ${end(p.title)} ${p.venue_short || p.venue} ${p.year}${vol}${pages}.${p.doi ? ` https://doi.org/${p.doi}` : ''}`;
 }
 
 /** News, newest first. Dates of different precision compare as strings (2025 < 2025-07). */

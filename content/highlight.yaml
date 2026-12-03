@@ -1,0 +1,40 @@
+# The research highlight on the home page: Karnal et al., PRL 2023, Fig. 3.
+# Frames are real bottom views from the paper; times are those printed in the figure.
+publication: karnal-2023-prl
+heading: A softer probe keeps the adhesive from fingering.
+paragraphs:
+  - >-
+    Pull a probe out of a thin, viscous adhesive and air invades the film in
+    branching fingers, a Saffman–Taylor instability. Change only the stiffness
+    of the probe and the picture changes.
+  - >-
+    With a rigid probe, fingers form and break up the contact. With a soft
+    silicone probe, the contact shrinks as a clean circle. Karnal and
+    colleagues suggest that viscous forces deform the soft probe, and that this
+    elastohydrodynamic deformation stabilises the interface, without changing
+    the adhesive strength.
+probes:
+  - key: rigid
+    label: Rigid probe
+    caption: Air fingers into the film and breaks up the contact.
+    frames:
+      - { src: src/assets/img/prl-rigid-1.jpg, time: 15 s, alt: "Rigid probe, frame 1: a round contact zone." }
+      - { src: src/assets/img/prl-rigid-2.jpg, time: 31 s, alt: "Rigid probe, frame 2: fingers appear around the contact edge." }
+      - { src: src/assets/img/prl-rigid-3.jpg, time: 40 s, alt: "Rigid probe, frame 3: branching fingers fill the contact." }
+      - { src: src/assets/img/prl-rigid-4.jpg, time: 60 s, alt: "Rigid probe, frame 4: the fingered contact breaks apart." }
+      - { src: src/assets/img/prl-rigid-5.jpg, time: 64 s, alt: "Rigid probe, frame 5: a small remnant of the contact." }
+      - { src: src/assets/img/prl-rigid-6.jpg, time: 66 s, alt: "Rigid probe, frame 6: the contact has detached." }
+  - key: soft
+    label: Soft probe
+    caption: The contact shrinks as a stable circle (E = 0.18 MPa).
+    frames:
+      - { src: src/assets/img/prl-soft-1.jpg, time: 21 s, alt: "Soft probe, frame 1: a large round contact." }
+      - { src: src/assets/img/prl-soft-2.jpg, time: 204 s, alt: "Soft probe, frame 2: the round contact shrinks evenly." }
+      - { src: src/assets/img/prl-soft-3.jpg, time: 247 s, alt: "Soft probe, frame 3: the contact stays circular as it shrinks." }
+      - { src: src/assets/img/prl-soft-4.jpg, time: 283 s, alt: "Soft probe, frame 4: a small circular contact just before detaching." }
+      - { src: src/assets/img/prl-soft-5.jpg, time: 287.0 s, alt: "Soft probe, frame 5: the probe has detached." }
+      - { src: src/assets/img/prl-soft-6.jpg, time: 287.1 s, alt: "Soft probe, frame 6: the surface after detachment." }
+note: >-
+  Bottom views of the contact during debonding, six moments for each probe
+  (scale bar in the paper: 400 µm). From Karnal et al., Phys. Rev. Lett. 131,
+  138201 (2023), Fig. 3.
