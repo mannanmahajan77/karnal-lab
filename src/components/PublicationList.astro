@@ -1,11 +1,13 @@
 ---
 // Every paper as ruled rows grouped by year, the year in a sticky left gutter, with DOI and Cite buttons.
-// With `filters`, type filters (with counts) sit beside the title; the choice lives in the URL (?type=).
-// Search, topics and BibTeX join on /publications in phase 4.
+// `filters`: type filters with counts beside the title (the home page).
+// `full`: the /publications tools on top: instant search, type and topic filters, a result count,
+// BibTeX per paper and for every paper shown. Filter state lives in the URL (?q=&type=&topic=).
+import Icon from './Icon.astro';
 import Authors from './Authors.astro';
-import { citation, typeLabel, volumeLine, type Publication } from '../lib/content';
-interface Props { pubs: Publication[]; title?: string; filters?: boolean; headingLevel?: 2 | 3 }
-const { pubs, title, filters = false, headingLevel = 2 } = Astro.props;
+import { bibtex, citation, typeLabel, volumeLine, type Publication } from '../lib/content';
+interface Props { pubs: Publication[]; title?: string; filters?: boolean; full?: boolean; headingLevel?: 2 | 3 }
+const { pubs, title, filters = false, full = false, headingLevel = 2 } = Astro.props;
 const years = [...new Set(pubs.map((p) => p.year))];
 const TitleH = `h${headingLevel}` as 'h2' | 'h3';
 const YearH = `h${headingLevel + (title ? 1 : 0)}` as 'h2' | 'h3' | 'h4';
@@ -14,83 +16,213 @@ const anyCoFirst = pubs.some((p) => p.co_first.length > 0);
 const plural = { article: 'Articles', review: 'Reviews', thesis: 'Theses' } as const;
 const types = (['article', 'review', 'thesis'] as const).flatMap((t) => {
   const n = pubs.filter((p) => p.type === t).length;
-  return n ? [{ t, n, label: n === 1 ? typeLabel[t] : plural[t] }] : [];
+  return n ? [{ v: t, n, label: n === 1 ? typeLabel[t] : plural[t] }] : [];
 });
+// Topics, most common first.
+const topicCount = new Map<string, number>();
+pubs.forEach((p) => p.topics.forEach((t) => topicCount.set(t, (topicCount.get(t) ?? 0) + 1)));
+const topics = [...topicCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([v, n]) => ({ v, n, label: v }));
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const haystack = (p: Publication) => fold([p.title, ...p.authors, p.venue, p.venue_short, p.year, ...p.topics, p.doi ?? '', typeLabel[p.type]].join(' '));
+const uid = full ? 'pl' : 'pl-home';
 ---
-<div class="pubs" data-pubs>
-  {(title || filters) && (
+<div class:list={['pubs', { full }]} data-pubs>
+  {full && (
+    <div class="tools">
+      <label class="fl" for={`${uid}-q`}>Search</label>
+      <div class="search">
+        <Icon name="search" width={18} height={18} />
+        <input id={`${uid}-q`} type="search" autocomplete="off" spellcheck="false" data-q aria-describedby={`${uid}-hint`} />
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <span class="sr" id={`${uid}-hint`}>Searches titles, authors, journals, years and topics. Press slash to jump here.</span>
+      {types.length > 1 && (
+        <>
+          <span class="fl" id={`${uid}-type`}>Type</span>
+          <div class="chips" role="group" aria-labelledby={`${uid}-type`}>
+            <button class="filter" type="button" data-k="type" data-v="all" aria-pressed="true">All<span data-n>{pubs.length}</span></button>
+            {types.map((x) => <button class="filter" type="button" data-k="type" data-v={x.v} aria-pressed="false">{x.label}<span data-n>{x.n}</span></button>)}
+          </div>
+        </>
+      )}
+      {topics.length > 1 && (
+        <>
+          <span class="fl" id={`${uid}-topic`}>Topic</span>
+          <div class="chips" role="group" aria-labelledby={`${uid}-topic`}>
+            <button class="filter" type="button" data-k="topic" data-v="all" aria-pressed="true">All<span data-n>{pubs.length}</span></button>
+            {topics.map((x) => <button class="filter" type="button" data-k="topic" data-v={x.v} aria-pressed="false">{x.label}<span data-n>{x.n}</span></button>)}
+          </div>
+        </>
+      )}
+      <div class="count-row">
+        <p class="count" data-count>Showing <b data-shown>{pubs.length}</b> of {pubs.length}</p>
+        <button class="clear" type="button" data-clear>Clear filters</button>
+        <a class="mini bib-all" href="/publications.bib" download="karnal-lab-publications.bib" data-bib-all>
+          <Icon name="download" width={15} height={15} /><span>BibTeX for <span class="n" data-shown>{pubs.length}</span> shown</span>
+        </a>
+      </div>
+    </div>
+  )}
+  {!full && (title || filters) && (
     <div class="all-head">
       {title && <TitleH>{title}</TitleH>}
-      {filters && (
-        <div class="filters" role="group" aria-label="Filter publications by type">
-          <button class="filter" type="button" data-t="all" aria-pressed="true">All<span>{pubs.length}</span></button>
-          {types.map((x) => <button class="filter" type="button" data-t={x.t} aria-pressed="false">{x.label}<span>{x.n}</span></button>)}
+      {filters && types.length > 1 && (
+        <div class="chips" role="group" aria-label="Filter publications by type">
+          <button class="filter" type="button" data-k="type" data-v="all" aria-pressed="true">All<span data-n>{pubs.length}</span></button>
+          {types.map((x) => <button class="filter" type="button" data-k="type" data-v={x.v} aria-pressed="false">{x.label}<span data-n>{x.n}</span></button>)}
         </div>
       )}
     </div>
   )}
-  <div class="ylist">
-    {years.map((y) => (
-      <section class="yg" aria-label={String(y)} data-year={y}>
-        <YearH class="year">{y}</YearH>
-        <div>
-          {pubs.filter((p) => p.year === y).map((p) => (
-            <article class="pub" data-type={p.type}>
-              <div>
-                <PubH class="title">{p.doi ? <a href={`https://doi.org/${p.doi}`}>{p.title}</a> : p.title}</PubH>
-                <p class="au"><Authors authors={p.authors} coFirst={p.co_first} /></p>
-                <p class="ve"><i>{p.venue}</i>{volumeLine(p) && `, ${volumeLine(p)}`}</p>
-              </div>
-              <div class="side">
-                <span class="tag">{typeLabel[p.type]}</span>
-                <div class="acts">
-                  {p.doi && <a class="mini" href={`https://doi.org/${p.doi}`}>DOI <span aria-hidden="true">&#8599;</span></a>}
-                  <button class="mini cite" type="button" data-cite={citation(p)} aria-label={`Copy citation: ${p.title}`}>Cite</button>
+  <div class="results">
+    <div class="ylist">
+      {years.map((y) => (
+        <section class="yg" aria-label={String(y)} data-year={y}>
+          <YearH class="year">{y}</YearH>
+          <div>
+            {pubs.filter((p) => p.year === y).map((p) => (
+              <article class="pub" data-type={p.type} data-topics={p.topics.join('|')} data-text={full ? haystack(p) : undefined}>
+                <div>
+                  <PubH class="title">{p.doi ? <a href={`https://doi.org/${p.doi}`}>{p.title}</a> : p.title}</PubH>
+                  <p class="au"><Authors authors={p.authors} coFirst={p.co_first} /></p>
+                  <p class="ve"><i>{p.venue}</i>{volumeLine(p) && `, ${volumeLine(p)}`}</p>
                 </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    ))}
+                <div class="side">
+                  <span class="tag">{typeLabel[p.type]}</span>
+                  <div class="acts">
+                    {p.doi && <a class="mini" href={`https://doi.org/${p.doi}`}>DOI <span aria-hidden="true">&#8599;</span></a>}
+                    <button class="mini copy" type="button" data-copy={citation(p)} aria-label={`Copy citation: ${p.title}`}>Cite</button>
+                    {full && <button class="mini copy" type="button" data-copy={bibtex(p)} data-bib aria-label={`Copy BibTeX: ${p.title}`}>BibTeX</button>}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+    {full && (
+      <p class="empty" data-empty hidden>
+        No publications match these filters. <button class="clear" type="button" data-clear>Clear filters</button>
+      </p>
+    )}
   </div>
   {anyCoFirst && <p class="cofirst">* Equal contribution.</p>}
   <p class="sr" aria-live="polite" data-status></p>
 </div>
 
 <script>
+  type Key = 'type' | 'topic';
+  const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
   document.querySelectorAll<HTMLElement>('[data-pubs]').forEach((root) => {
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.filter')];
+    const rows = [...root.querySelectorAll<HTMLElement>('.pub')];
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.filter')];
+    const groups = [...root.querySelectorAll<HTMLElement>('.yg')];
+    const input = root.querySelector<HTMLInputElement>('[data-q]');
     const status = root.querySelector<HTMLElement>('[data-status]')!;
-    const apply = (t: string, announce: boolean) => {
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
-      let shown = 0;
-      root.querySelectorAll<HTMLElement>('.pub').forEach((row) => {
-        const on = t === 'all' || row.dataset.type === t;
-        row.hidden = !on;
-        if (on) { shown++; row.classList.remove('rise'); void row.offsetWidth; row.classList.add('rise'); }
-      });
-      root.querySelectorAll<HTMLElement>('.yg').forEach((g) => { g.hidden = !g.querySelector('.pub:not([hidden])'); });
-      if (announce) status.textContent = `${shown} publication${shown === 1 ? '' : 's'} shown`;
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    const clears = [...root.querySelectorAll<HTMLButtonElement>('[data-clear]')];
+    const shownEls = [...root.querySelectorAll<HTMLElement>('[data-shown]')];
+    const bibAll = root.querySelector<HTMLAnchorElement>('[data-bib-all]');
+    const keys = [...new Set(chips.map((c) => c.dataset.k as Key))];
+    const state: Record<Key, string> & { q: string } = { type: 'all', topic: 'all', q: '' };
+
+    const matches = (row: HTMLElement, s: typeof state) => {
+      if (s.type !== 'all' && row.dataset.type !== s.type) return false;
+      if (s.topic !== 'all' && !(row.dataset.topics ?? '').split('|').includes(s.topic)) return false;
+      const terms = fold(s.q).split(/\s+/).filter(Boolean);
+      return terms.every((t) => (row.dataset.text ?? '').includes(t));
     };
-    if (buttons.length) {
-      const fromUrl = new URL(location.href).searchParams.get('type');
-      if (fromUrl && buttons.some((b) => b.dataset.t === fromUrl)) apply(fromUrl, false);
-      buttons.forEach((b) => b.addEventListener('click', () => {
-        const t = b.dataset.t ?? 'all';
-        apply(t, true);
-        const url = new URL(location.href);
-        if (t === 'all') url.searchParams.delete('type'); else url.searchParams.set('type', t);
-        history.replaceState(null, '', url);
-      }));
+
+    let announceTimer = 0;
+    const render = (announce: boolean) => {
+      let shown = 0;
+      rows.forEach((row) => {
+        const on = matches(row, state);
+        // Rows that come back rise in; rows already showing stay still while typing.
+        if (on && row.hidden) { row.classList.remove('rise'); void row.offsetWidth; row.classList.add('rise'); }
+        row.hidden = !on;
+        if (on) shown++;
+      });
+      groups.forEach((g) => { g.hidden = !g.querySelector('.pub:not([hidden])'); });
+      // Each chip counts what it would show, given the other filters and the search.
+      chips.forEach((c) => {
+        const k = c.dataset.k as Key;
+        const v = c.dataset.v ?? 'all';
+        const n = rows.filter((r) => matches(r, { ...state, [k]: v })).length;
+        c.querySelector('[data-n]')!.textContent = String(n);
+        c.classList.toggle('zero', n === 0);
+        c.setAttribute('aria-pressed', String(state[k] === v));
+      });
+      shownEls.forEach((el) => { el.textContent = String(shown); });
+      if (empty) empty.hidden = shown > 0;
+      const active = state.q.trim() !== '' || keys.some((k) => state[k] !== 'all');
+      clears.forEach((b) => b.classList.toggle('on', active));
+      if (announce) {
+        clearTimeout(announceTimer);
+        announceTimer = window.setTimeout(() => { status.textContent = `${shown} publication${shown === 1 ? '' : 's'} shown`; }, input ? 450 : 0);
+      }
+    };
+
+    const writeUrl = () => {
+      const url = new URL(location.href);
+      keys.forEach((k) => (state[k] === 'all' ? url.searchParams.delete(k) : url.searchParams.set(k, state[k])));
+      if (input) state.q.trim() ? url.searchParams.set('q', state.q.trim()) : url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+    };
+
+    // Start from the URL.
+    const params = new URL(location.href).searchParams;
+    keys.forEach((k) => {
+      const v = params.get(k);
+      if (v && chips.some((c) => c.dataset.k === k && c.dataset.v === v)) state[k] = v;
+    });
+    if (input) { state.q = params.get('q') ?? ''; input.value = state.q; }
+    if (keys.some((k) => state[k] !== 'all') || state.q) render(false);
+
+    chips.forEach((c) => c.addEventListener('click', () => {
+      state[c.dataset.k as Key] = c.dataset.v ?? 'all';
+      render(true); writeUrl();
+    }));
+    input?.addEventListener('input', () => { state.q = input.value; render(true); writeUrl(); });
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; state.q = ''; render(true); writeUrl(); }
+    });
+    clears.forEach((b) => b.addEventListener('click', () => {
+      state.type = 'all'; state.topic = 'all'; state.q = '';
+      if (input) input.value = '';
+      render(true); writeUrl();
+      (input ?? chips[0])?.focus();
+    }));
+    if (input) {
+      document.addEventListener('keydown', (e) => {
+        const t = e.target as HTMLElement;
+        if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || t.closest('input, textarea, select, [contenteditable]')) return;
+        e.preventDefault(); input.focus(); input.select();
+      });
     }
+
+    // BibTeX for the rows shown; without JS the link serves the whole file.
+    bibAll?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const text = rows.filter((r) => !r.hidden).map((r) => r.querySelector<HTMLElement>('[data-bib]')?.dataset.copy ?? '').filter(Boolean).join('\n\n');
+      const url = URL.createObjectURL(new Blob([text + '\n'], { type: 'application/x-bibtex' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: bibAll.getAttribute('download') ?? 'publications.bib' });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // Cite and BibTeX copy their text; the label confirms without changing the button's width.
     root.addEventListener('click', async (e) => {
-      const b = (e.target as Element).closest<HTMLButtonElement>('.cite');
-      if (!b) return;
-      const was = b.textContent;
-      try { await navigator.clipboard.writeText(b.dataset.cite ?? ''); b.textContent = 'Copied'; }
+      const b = (e.target as Element).closest<HTMLButtonElement>('.copy');
+      if (!b || b.dataset.busy) return;
+      const was = b.textContent ?? '';
+      b.dataset.busy = '1';
+      b.style.minWidth = `${b.offsetWidth}px`;
+      try { await navigator.clipboard.writeText(b.dataset.copy ?? ''); b.textContent = 'Copied'; status.textContent = `${was === 'Cite' ? 'Citation' : 'BibTeX'} copied`; }
       catch { b.textContent = 'Copy failed'; }
-      setTimeout(() => { b.textContent = was; }, 1600);
+      setTimeout(() => { b.textContent = was; delete b.dataset.busy; }, 1600);
     });
   });
 </script>
@@ -98,15 +230,42 @@ const types = (['article', 'review', 'thesis'] as const).flatMap((t) => {
 <style>
   .all-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin: 0 0 24px }
   .all-head :is(h2, h3) { margin: 0; font: 400 32px/1.1 var(--serif); letter-spacing: -.015em }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px }
-  .filter { height: 40px; padding: 0 15px; border: 1px solid var(--rule); background: transparent; border-radius: 999px; font: 500 14px/1 var(--sans); color: var(--ink-2); cursor: pointer }
-  .filter span { font: 500 12px/1 var(--mono); color: var(--muted); margin-left: 6px }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px }
+  .filter { height: 40px; padding: 0 15px; border: 1px solid var(--rule); background: transparent; border-radius: 999px; font: 500 14px/1 var(--sans); color: var(--ink-2); cursor: pointer; transition: background .15s, color .15s, border-color .15s }
+  .filter:hover { border-color: var(--ink) }
+  .filter span { display: inline-block; min-width: 2ch; font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); margin-left: 6px; text-align: left }
   .filter[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
   .filter[aria-pressed='true'] span { color: var(--film) }
+  .filter:global(.zero):not([aria-pressed='true']) { color: var(--muted); border-style: dashed }
+
+  /* /publications tools: labels in the same 140 px gutter as the years. */
+  .tools { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 18px 0; align-items: center; margin: 0 0 40px }
+  .fl { font: 500 12px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted) }
+  .search { display: flex; align-items: center; gap: 12px; height: 56px; max-width: 640px; padding: 0 14px 0 18px; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; color: var(--muted) }
+  .search:hover { border-color: #CFC6B8 }
+  .search:focus-within { border-color: var(--ink); outline: 2px solid var(--ember); outline-offset: 3px }
+  .search input { flex: 1; height: 100%; border: 0; background: transparent; font: 400 17px/1 var(--sans); color: var(--ink); outline: none; -webkit-appearance: none; appearance: none }
+  .search input::-webkit-search-cancel-button { cursor: pointer }
+  kbd { font: 500 12px/1 var(--mono); color: var(--muted); border: 1px solid var(--rule); border-radius: 3px; padding: 4px 7px }
+  .search:focus-within kbd { visibility: hidden }
+  .count-row { grid-column: 2; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 6px }
+  .count { margin: 0; font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums }
+  .count b { font-weight: 600; display: inline-block; min-width: 2ch; text-align: right }
+  .clear { border: 0; background: none; padding: 4px 0; font: 600 15px/1.2 var(--sans); color: var(--ink); border-bottom: 1px solid var(--ember); cursor: pointer; visibility: hidden }
+  .clear:global(.on) { visibility: visible }
+  .clear:hover { color: var(--ember-text) }
+  .bib-all { margin-left: auto; font-variant-numeric: tabular-nums }
+  .bib-all .n { display: inline-block; min-width: 2ch; text-align: right }
+  .full .results { min-height: 60vh }
+  .empty { margin: 0; padding: 40px 0; font-size: 17px; color: var(--ink-2); border-bottom: 1px solid var(--rule) }
+  .empty .clear { visibility: visible; margin-left: 8px }
+
   .ylist { border-top: 1px solid var(--ink) }
   .yg { display: grid; grid-template-columns: 140px minmax(0, 1fr); border-bottom: 1px solid var(--rule) }
+  .yg[hidden] { display: none }
   .year { margin: 0; padding: 24px 0; font: 400 30px/1 var(--serif); color: var(--muted); position: sticky; top: 96px; align-self: start }
   .pub { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 28px; padding: 24px 0; border-top: 1px solid var(--rule) }
+  .pub[hidden] { display: none }
   .pub:first-of-type, .pub[hidden] + .pub { border-top: 0 }
   .pub:global(.rise) { animation: rise .45s ease both }
   @keyframes rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
@@ -119,13 +278,23 @@ const types = (['article', 'review', 'thesis'] as const).flatMap((t) => {
   .ve i { font-family: var(--serif); font-size: 16px }
   .side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px }
   .acts { display: flex; gap: 8px }
-  .mini { height: 34px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); font: 600 13px/1 var(--sans); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer }
+  .mini { height: 34px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); font: 600 13px/1 var(--sans); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap }
   .mini:hover { border-color: var(--ink) }
+  .mini :global(svg) { stroke: var(--lagoon) }
   .cofirst { margin: 18px 0 0; font-size: 13px; color: var(--muted) }
   @media (max-width: 900px) {
+    .tools { grid-template-columns: 1fr; gap: 10px }
+    .tools .chips { margin-bottom: 10px }
+    .count-row { grid-column: 1 }
     .yg { grid-template-columns: 1fr }
     .year { position: static; padding: 22px 0 0; font-size: 26px }
     .pub { grid-template-columns: 1fr }
     .side { flex-direction: row; align-items: center; justify-content: space-between }
+  }
+  @media (max-width: 600px) {
+    kbd { display: none }
+    .bib-all { margin-left: 0 }
+    .tools .chips { gap: 6px }
+    .tools .filter { height: 36px; padding: 0 12px; font-size: 13.5px }
   }
 </style>

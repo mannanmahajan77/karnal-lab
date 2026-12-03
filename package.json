@@ -8,7 +8,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "shots": "node scripts/screenshot.mjs"
+    "shots": "node scripts/screenshot.mjs",
+    "pubs:check": "node scripts/pubs-check.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

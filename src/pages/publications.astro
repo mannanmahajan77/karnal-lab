@@ -1,15 +1,51 @@
 ---
+// Every paper: the featured plates on top, then the full list with search, type and topic filters,
+// citations and BibTeX. Each paper is also described as a ScholarlyArticle in JSON-LD.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
+import FeaturedPapers from '../components/FeaturedPapers.astro';
 import PublicationList from '../components/PublicationList.astro';
-import { getPublications, getSite } from '../lib/content';
-const pubs = await getPublications();
+import { fillCounts, getPeople, getPublications, getSite, linkLabel, scholarlyLd } from '../lib/content';
 const site = await getSite();
+const { pi } = await getPeople();
+const pubs = await getPublications();
 const first = Math.min(...pubs.map((p) => p.year));
+const profiles = (['google_scholar', 'orcid'] as const).flatMap((k) => (site.links[k] ? [{ label: linkLabel[k] ?? k, href: site.links[k] }] : []));
+const intro = site.home.publications.intro ? fillCounts(site.home.publications.intro, pubs) : undefined;
 ---
-<BaseLayout title="Publications" description={`Every paper from the ${site.name} and Preetika Karnal since ${first}.`}>
+<BaseLayout
+  title="Publications"
+  description={`All ${pubs.length} publications by ${pi.name} and the ${site.name} since ${first}, with citations and BibTeX.`}
+  jsonLd={pubs.map(scholarlyLd)}
+>
   <div class="wrap">
-    <PageHead label="Publications" title="Publications" intro={`${pubs.length} publications since ${first}, newest first.`} />
-    <PublicationList pubs={pubs} />
+    <PageHead label="Publications" title="Publications" intro={intro}>
+      {profiles.length > 0 && (
+        <p class="profiles">
+          Also on {profiles.map((p, i) => (<>{i > 0 && ' and '}<a class="link" href={p.href}>{p.label} &#8599;</a></>))}
+        </p>
+      )}
+    </PageHead>
   </div>
+  <section class="sec tight featured" aria-labelledby="featured-title">
+    <div class="wrap">
+      <h2 class="label quiet sub" id="featured-title">{site.home.publications.heading}</h2>
+      <FeaturedPapers pubs={pubs} />
+    </div>
+  </section>
+  <section class="sec tight list" aria-labelledby="all-title">
+    <div class="wrap">
+      <h2 class="all-title" id="all-title">All publications</h2>
+      <PublicationList pubs={pubs} full />
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .profiles { margin: 22px 0 0; font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px }
+  .sub { margin: 0 0 24px; padding-top: 22px; border-top: 1px solid var(--ink); display: flex }
+  .featured { padding-bottom: 0 }
+  .list { padding-top: 96px }
+  .all-title { margin: 0 0 32px; font: 400 clamp(30px, 3vw, 40px)/1.1 var(--serif); letter-spacing: -.015em }
+  @media (max-width: 900px) { .list { padding-top: 72px } }
+</style>

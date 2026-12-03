@@ -1,0 +1,22 @@
+---
+// The featured papers as plate cards, with one credit line citing every figure shown.
+import PaperCard from './PaperCard.astro';
+import { featuredOf, type Publication } from '../lib/content';
+interface Props { pubs: Publication[] }
+const featured = featuredOf(Astro.props.pubs);
+// Non-breaking spaces keep "Fig. 3" and "CC BY 4.0" on one line, as in the reference.
+const nb = (c: string) => c.replace(/Fig\. /g, 'Fig. ').replace(/CC BY (\d)/g, 'CC BY $1');
+const credits = featured.flatMap((p) => (p.figure ? [nb(p.figure.credit)] : []));
+---
+{featured.length > 0 && (
+  <>
+    <div class="papers">{featured.map((p) => <PaperCard pub={p} />)}</div>
+    {credits.length > 0 && <p class="fig-credit">Images from the papers: {credits.join('; ')}.</p>}
+  </>
+)}
+
+<style>
+  .papers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px }
+  .fig-credit { margin: 16px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted) }
+  @media (max-width: 900px) { .papers { grid-template-columns: 1fr } }
+</style>
